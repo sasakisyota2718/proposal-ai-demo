@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>入札・プロポーザル支援AI｜G4+YORI-AI デモ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F7FA; --surface:#FFFFFF; --ink:#1B2B3A; --sub:#5A6B7B; --line:#DCE5EC;
+  --pri:#1F6FB2; --pri-ink:#FFFFFF; --pri-soft:#E7F1FA;
+  --ok:#1E8757; --ok-soft:#E3F4EB; --warn:#A76A00; --warn-soft:#FDF2D8; --ng:#C23F38; --ng-soft:#FBE6E4;
+  --pain:#FFF8E6; --pain-line:#F1D48A;
+  --sans:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  --serif:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121A21; --surface:#1A252F; --ink:#E4ECF2; --sub:#9AAAB8; --line:#2E3D4A;
+    --pri:#6FB0E8; --pri-ink:#0E1A24; --pri-soft:#1D3347;
+    --ok:#6CCB9A; --ok-soft:#18342A; --warn:#E8B85A; --warn-soft:#3A2E16; --ng:#F08A82; --ng-soft:#3D2120;
+    --pain:#2B2716; --pain-line:#5E5125;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121A21; --surface:#1A252F; --ink:#E4ECF2; --sub:#9AAAB8; --line:#2E3D4A;
+  --pri:#6FB0E8; --pri-ink:#0E1A24; --pri-soft:#1D3347;
+  --ok:#6CCB9A; --ok-soft:#18342A; --warn:#E8B85A; --warn-soft:#3A2E16; --ng:#F08A82; --ng-soft:#3D2120;
+  --pain:#2B2716; --pain-line:#5E5125;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.8;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+a{color:var(--pri)}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}
+.logo .mk{width:34px;height:34px;border-radius:9px;background:var(--pri);display:grid;place-items:center}
+.logo small{display:block;font-weight:400;font-size:12px;color:var(--sub);line-height:1.2}
+.who{margin-left:auto;font-size:13px;color:var(--sub);text-align:right;line-height:1.4}
+
+.stepper{max-width:1100px;margin:0 auto;padding:4px 20px 12px;display:flex;gap:0;overflow-x:auto}
+.st{flex:1 0 110px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;padding:4px 2px;position:relative;cursor:default;color:var(--sub);font-size:12.5px;text-align:center;line-height:1.35}
+.st::before{content:"";position:absolute;top:19px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
+.st:first-child::before{display:none}
+.st .c{width:32px;height:32px;border-radius:50%;background:var(--surface);border:2px solid var(--line);display:grid;place-items:center;font-weight:700;position:relative;z-index:1;font-size:14px}
+.st.done{color:var(--ink);cursor:pointer}
+.st.done::before,.st.now::before{background:var(--pri)}
+.st.done .c{background:var(--pri-soft);border-color:var(--pri);color:var(--pri)}
+.st.now{color:var(--pri);font-weight:700}
+.st.now .c{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+
+main{max-width:1100px;margin:0 auto;padding:24px 20px 72px}
+h1{font-size:26px;line-height:1.45;margin:0 0 8px}
+h2{font-size:19px;margin:36px 0 12px}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--sub);max-width:64ch}
+.note{font-size:13px;color:var(--sub)}
+.back{font-size:14px;display:inline-block;margin-bottom:10px}
+
+.pain{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--pain-line);border-radius:14px;overflow:hidden;margin:14px 0 26px;background:var(--surface)}
+.pain>div{padding:14px 18px;font-size:14.5px;line-height:1.75}
+.pain .q{background:var(--pain)}
+.pain b{display:block;font-size:12.5px;margin-bottom:2px}
+.pain .q b{color:var(--warn)}
+.pain .a b{color:var(--pri)}
+@media (max-width:720px){.pain{grid-template-columns:1fr}}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+
+.btn{border:2px solid var(--pri);background:var(--pri);color:var(--pri-ink);padding:12px 24px;border-radius:10px;font-weight:700;cursor:pointer;font-size:16px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sub{background:var(--surface);color:var(--pri)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;align-items:center}
+
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--sub);white-space:nowrap;line-height:1.6;font-weight:700}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.pill.ng{background:var(--ng-soft);color:var(--ng);border-color:transparent}
+.pill.pri{background:var(--pri-soft);color:var(--pri);border-color:transparent}
+
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;color:var(--sub);font-size:13px;background:var(--bg)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+
+/* ホーム */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.case{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;text-align:left}
+.case.live{border:2px solid var(--pri);cursor:pointer}
+.case.live:hover{box-shadow:0 4px 16px rgba(31,111,178,.12)}
+.case.off{opacity:.62}
+.case h3{font-size:16.5px;line-height:1.5}
+.case .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--sub)}
+.case.add{border:2px dashed var(--pri);background:var(--pri-soft);cursor:pointer;justify-content:center;align-items:flex-start}
+.case.add h3{color:var(--pri)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:4px}
+.helps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.helps{grid-template-columns:1fr 1fr}}
+.help{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px}
+.help b{display:block;color:var(--pri);font-size:15px;margin-bottom:2px}
+
+/* 材料 */
+.mat{display:flex;gap:12px;align-items:flex-start}
+.mat .ic{flex:0 0 38px;height:38px;border-radius:10px;background:var(--pri-soft);color:var(--pri);display:grid;place-items:center}
+.mat ul{margin:4px 0 0;padding-left:1.1em;font-size:14px}
+.files{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.file{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;background:var(--bg)}
+.file .pill{margin-left:4px}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0;font-size:14.5px}
+dl.kv dt{color:var(--sub)} dl.kv dd{margin:0}
+
+/* タブ */
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin:8px 0 18px;overflow-x:auto}
+.tab{border:none;background:none;padding:10px 16px;font-weight:700;color:var(--sub);border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;white-space:nowrap;font-size:15px}
+.tab[aria-selected="true"]{color:var(--pri);border-bottom-color:var(--pri)}
+
+/* 要件 */
+.req td .pill{margin-bottom:4px}
+.req td .nt{font-size:13px;color:var(--sub);line-height:1.6}
+.sumrow{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sumbox{flex:1 1 200px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.sumbox h3{margin:0 0 6px}
+.hear{border-left:4px solid var(--warn);background:var(--surface);border-radius:0 12px 12px 0;padding:14px 18px;margin-top:18px}
+.hear ul{margin:6px 0 0;padding-left:1.1em;font-size:14.5px}
+.mx td{font-size:14px;min-width:200px}
+.mx td:first-child{min-width:130px;font-weight:700}
+
+/* 寄り合い */
+.yoriai{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:24px;align-items:start}
+@media (max-width:860px){.yoriai{grid-template-columns:1fr}}
+.round-wrap{position:sticky;top:150px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+@media (max-width:860px){.round-wrap{position:static}}
+svg.round{width:100%;height:auto;display:block}
+.seat circle{fill:var(--surface);stroke:var(--line);stroke-width:2;transition:fill .3s,stroke .3s}
+.seat text{fill:var(--sub);font-family:var(--sans)}
+.seat .ini{font-size:15px;font-weight:700}
+.seat.speaking circle{stroke:var(--pri);stroke-width:3.5;fill:var(--pri-soft)}
+.seat.speaking .ini{fill:var(--pri)}
+.seat.done circle{fill:var(--pri);stroke:var(--pri)}
+.seat.done .ini{fill:var(--pri-ink)}
+.seat.done .nm{fill:var(--ink)}
+.tbl{fill:var(--pri-soft);stroke:var(--pri);stroke-width:1.5}
+.tbl-t{fill:var(--pri);font-family:var(--sans);font-size:11.5px;font-weight:700}
+.progress{font-size:13.5px;color:var(--sub);text-align:center;margin-top:6px}
+.voice{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.voice.enter{animation:rise .45s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.voice header{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.av{flex:0 0 42px;height:42px;border-radius:50%;background:var(--pri);color:var(--pri-ink);display:grid;place-items:center;font-weight:700;font-size:17px}
+.voice .nm2{font-weight:700;font-size:16px;line-height:1.3}
+.voice .role{font-size:13px;color:var(--sub);line-height:1.4}
+.voice .meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.voice blockquote{margin:0 0 10px;font-size:15px}
+.voice .concl{font-size:14.5px;background:var(--pri-soft);border-radius:10px;padding:8px 12px}
+.voice .concl b{color:var(--pri);margin-right:6px}
+.mini{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-top:8px}
+.mini b{color:var(--ink);font-variant-numeric:tabular-nums}
+.thinking{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:15px;padding:18px 4px}
+.thinking span{width:8px;height:8px;border-radius:50%;background:var(--pri);animation:blink 1.2s infinite}
+.thinking span:nth-child(2){animation-delay:.2s}.thinking span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
+
+.totals{display:grid;gap:12px}
+.trow{display:grid;grid-template-columns:4em 1fr 4.5em;gap:12px;align-items:center;font-size:15px;font-weight:700}
+.track{height:18px;background:var(--line);border-radius:9px;overflow:hidden}
+.fill{height:100%;background:var(--sub);border-radius:9px;width:0;transition:width .8s ease-out;opacity:.55}
+.fill.best{background:var(--pri);opacity:1}
+.trow .v{text-align:right;font-variant-numeric:tabular-nums}
+.find ul{margin:0;padding-left:1.1em;font-size:14.5px}
+.reco{border:2px solid var(--pri);border-radius:14px;padding:16px 20px;background:var(--surface);margin-top:18px}
+.reco h3{color:var(--pri)}
+.reco ol{margin:6px 0 0;padding-left:1.3em;font-size:14.5px}
+.flag{font-size:12px}
+
+/* 採点 */
+table.score input.sc{width:4.4em;text-align:right;border:2px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--surface);font-variant-numeric:tabular-nums;font-size:16px}
+table.score input.sc.chg{border-color:var(--warn);background:var(--warn-soft)}
+table.score .ref{font-size:12px;color:var(--sub);margin-top:2px}
+.choices{display:grid;gap:10px;margin:10px 0}
+.choice{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--surface);cursor:pointer}
+.choice input{margin-top:6px;accent-color:var(--pri);width:18px;height:18px}
+.choice.sel{border-color:var(--pri);background:var(--pri-soft)}
+textarea{width:100%;min-height:90px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);resize:vertical}
+.why{display:none;margin-top:12px}
+.why.show{display:block}
+label.lbl{font-size:14px;font-weight:700;display:block;margin:14px 0 6px}
+
+/* 書類 */
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:40px 46px;max-width:760px;font-family:var(--serif);line-height:2;font-size:15.5px}
+@media (max-width:600px){.doc{padding:24px 20px}}
+.doc h2{font-family:var(--serif);text-align:center;font-size:20px;margin:0 0 24px;letter-spacing:.15em}
+.doc .date{text-align:right;margin-bottom:12px}
+.doc h4{font-size:15.5px;margin:18px 0 4px;font-family:var(--serif)}
+.doc p{margin:0 0 8px;white-space:pre-wrap}
+.doc table{font-family:var(--sans);font-size:13.5px;margin:8px 0}
+.doc .to{margin-bottom:16px}
+.log{list-style:none;margin:0;padding:0;border-left:3px solid var(--line);margin-left:8px}
+.log li{position:relative;padding:0 0 18px 22px;font-size:14.5px}
+.log li::before{content:"";position:absolute;left:-8.5px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--surface);border:3px solid var(--pri)}
+.log li.human::before{border-color:var(--ok)}
+.log .t{font-size:12.5px;color:var(--sub)}
+.log .by{margin-left:6px}
+.final{position:relative;margin-top:24px}
+.stamp{position:absolute;right:22px;top:-16px;width:96px;height:96px;border:3px solid var(--ng);border-radius:50%;color:var(--ng);display:grid;place-items:center;text-align:center;font-family:var(--serif);font-weight:700;line-height:1.3;transform:rotate(-12deg);font-size:13.5px;background:var(--surface)}
+.stamp.enter{animation:press .35s cubic-bezier(.2,1.6,.5,1)}
+@keyframes press{from{opacity:0;transform:rotate(-12deg) scale(1.6)}to{opacity:1;transform:rotate(-12deg) scale(1)}}
+.effect{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.effect div{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--pri);border-radius:12px;padding:12px 16px;font-size:14px}
+.effect b{display:block;font-size:16px;color:var(--pri)}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:14px;margin-bottom:10px}
+
+/* フォーム */
+.form{display:grid;gap:14px}
+.form label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.form input,.form textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--surface);font-weight:400;font-size:15px}
+.form .note{font-weight:400}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+fieldset.bf{border:1px solid var(--line);border-radius:12px;padding:12px 16px 16px;margin:0 0 12px;display:grid;gap:10px}
+fieldset.bf legend{font-weight:700;color:var(--pri);padding:0 6px}
+.link{background:none;border:none;color:var(--sub);text-decoration:underline;cursor:pointer;justify-self:start;padding:0;font-size:13.5px}
+.err{color:var(--ng);font-size:14px;margin:0;min-height:1em;font-weight:700}
+.notice{background:var(--pri-soft);border-radius:12px;padding:12px 16px;font-size:14px;margin:12px 0}
+
+
+.drop{border:2px dashed var(--line);border-radius:12px;padding:14px 16px;background:var(--bg);display:grid;gap:8px;transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--pri);background:var(--pri-soft)}
+.drop .dh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700;font-size:14px}
+.drop .dh .note{font-weight:400}
+.drop input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.pickbtn{border:2px solid var(--pri);background:var(--surface);color:var(--pri);border-radius:8px;padding:5px 14px;font-weight:700;cursor:pointer;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 6px 3px 12px;font-size:13px;font-weight:400;max-width:100%}
+.chip .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.chip .x{border:none;background:none;cursor:pointer;color:var(--sub);font-size:16px;line-height:1;padding:2px 6px}
+.chip.err{border-color:var(--ng);color:var(--ng)}
+.autofill{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--pri-soft);border-radius:12px;padding:14px 16px}
+.autofill p{margin:0;font-size:14px;flex:1 1 260px}
+.meter{font-size:12.5px;color:var(--sub)}
+
+.voice{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:start;background:none;border:none;padding:0}
+.voice .face{display:flex;flex-direction:column;align-items:center;gap:4px}
+.voice .face svg{width:84px;height:84px;display:block}
+.voice .face .nmf{font-size:12.5px;font-weight:700;text-align:center;line-height:1.3}
+.bubble{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+.bubble::before{content:"";position:absolute;left:-9px;top:26px;width:16px;height:16px;background:var(--surface);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.voice.talking .bubble{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
+.voice.talking .bubble::before{border-color:var(--pri)}
+.voice .caret{display:inline-block;width:2px;height:1em;background:var(--pri);vertical-align:-2px;margin-left:1px;animation:blink 1s infinite}
+.mo{transform-box:fill-box;transform-origin:center}
+.talking .mo,.seat.speaking .mo{animation:talk .22s ease-in-out infinite alternate}
+@keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1.9)}}
+.voice .after{display:none}
+.voice.said .after{display:block}
+.voice details.prof{margin:8px 0 0;font-size:13.5px}
+.prof dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0 0;background:var(--bg);border-radius:10px;padding:10px 14px}
+.prof dt{color:var(--sub)} .prof dd{margin:0}
+.illu{font-size:12px;color:var(--sub);margin:0 0 12px}
+@media (max-width:560px){.voice{grid-template-columns:1fr;gap:8px}.voice .face{flex-direction:row;gap:10px}.voice .face svg{width:52px;height:52px}.bubble::before{display:none}.who{display:none}}
+
+/* ---- UI polish ---- */
+:root{--shadow:0 1px 2px rgba(20,45,75,.05),0 6px 20px rgba(20,45,75,.06);--bg:#F4F7FB;--line:#DFE7EF;--q-bg:#FFF7E3;--q-line:#E9B949;--th:#F1F5F9;--g4-bg:#F5FAFF;--g4-bg2:#FFFFFF;--g4-line:#D6E6F5;--card-line:#E4EBF2}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);--q-bg:#2E2816;--q-line:#C99A2E;--th:#22303B;--g4-bg:#172636;--g4-bg2:#1A252F;--g4-line:#2B4660;--card-line:#2E3D4A}}
+:root[data-theme="dark"]{--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);--q-bg:#2E2816;--q-line:#C99A2E;--th:#22303B;--g4-bg:#172636;--g4-bg2:#1A252F;--g4-line:#2B4660;--card-line:#2E3D4A}
+.top{box-shadow:0 1px 0 var(--line),0 6px 18px rgba(20,45,75,.05)}
+.logo .mk{background:linear-gradient(135deg,#1F6FB2,#1A9C8C)}
+.card,.tcard,.case,.help,.sumbox,.bubble,.round-wrap,.effect div,.reco{box-shadow:var(--shadow)}
+.card,.tcard{border-color:var(--card-line)}
+h1{letter-spacing:.01em}
+h2{display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:5px;height:20px;border-radius:3px;background:var(--pri)}
+.btn{border-radius:12px;transition:background .15s,box-shadow .15s,transform .05s}
+.btn:hover:not(:disabled){box-shadow:0 4px 14px rgba(31,111,178,.25)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.sub:hover:not(:disabled){background:var(--pri-soft);box-shadow:none}
+.pain{border:none;box-shadow:var(--shadow)}
+.pain .q{background:var(--q-bg);border-left:5px solid var(--q-line)}
+.pain .a{border-left:5px solid var(--pri)}
+.pain b{font-size:13px}
+.stepper{padding-top:6px}
+.st .c{box-shadow:0 0 0 4px var(--surface)}
+th{background:var(--th)}
+.tab{border-radius:10px 10px 0 0}
+.tab:hover{color:var(--pri);background:var(--pri-soft)}
+.reco{border-width:0;border-left:6px solid var(--pri)}
+.g4{background:linear-gradient(180deg,var(--g4-bg),var(--g4-bg2));border:1px solid var(--g4-line);border-radius:16px;padding:18px 20px;margin-top:18px;box-shadow:var(--shadow)}
+.g4 .who4{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--pri);margin-bottom:6px}
+.g4 .who4 .g4mk{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#1F6FB2,#1A9C8C);color:#fff;display:grid;place-items:center;font-size:12px}
+.g4 ul{margin:6px 0 12px;padding-left:1.2em;font-size:15px}
+.peeps{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.peep{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 14px 4px 4px;cursor:pointer;font-weight:700;font-size:14px}
+.peep:hover{border-color:var(--pri);background:var(--pri-soft)}
+.peep svg{width:34px;height:34px}
+.modebar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px;background:var(--surface);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.modebar p{margin:0;flex:1 1 280px;font-size:14px}
+.detail{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.detail h4{font-size:13.5px;color:var(--pri);margin:10px 0 2px}
+.detail p{font-size:14.5px;margin:0 0 4px;line-height:1.85}
+.detail .q4{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px}
+.presets{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.preset{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:left;font-size:14px;line-height:1.5}
+.preset:hover{border-color:var(--pri);background:var(--pri-soft)}
+.preset b{display:block;color:var(--pri)}
+.pulse{animation:pulse 1.4s ease-in-out 3}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(31,111,178,.45)}50%{box-shadow:0 0 0 10px rgba(31,111,178,0)}}
+/* 1on1 */
+.ovl{position:fixed;inset:0;background:rgba(15,30,50,.45);z-index:50;display:flex;justify-content:flex-end}
+.ovl[hidden]{display:none}
+.oo{width:min(560px,100%);height:100%;background:var(--bg);display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,.15);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.oo-h{background:var(--surface);padding:14px 16px;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line)}
+.oo-h svg{width:48px;height:48px;flex:0 0 48px}
+.oo-h .t{flex:1;line-height:1.4}
+.oo-h .t b{display:block;font-size:16px}
+.oo-h .t span{font-size:12.5px;color:var(--sub)}
+.oo-b{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.75;box-shadow:var(--shadow)}
+.msg.them{background:var(--surface);align-self:flex-start;border-top-left-radius:4px}
+.msg.me{background:var(--pri);color:var(--pri-ink);align-self:flex-end;border-top-right-radius:4px}
+.msg .lb{display:block;font-size:12px;color:var(--pri);font-weight:700;margin-bottom:2px}
+.msg .inner{display:block;margin-top:6px;font-size:13px;color:var(--sub);background:var(--bg);border-radius:8px;padding:4px 8px}
+.msg.g4m{background:var(--g4-bg);border:1px solid var(--g4-line);align-self:stretch;max-width:100%}
+.msg.g4m .lb{color:#1A7F74}
+.oo-f{background:var(--surface);border-top:1px solid var(--line);padding:12px 14px;display:grid;gap:8px}
+.oo-f textarea{min-height:64px;font-size:15px}
+.oo-f .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sugg{display:flex;gap:6px;flex-wrap:wrap}
+.sugg button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
+.sugg button:hover{border-color:var(--pri);color:var(--pri)}
+footer{max-width:1100px;margin:0 auto;padding:0 20px 40px;font-size:12.5px;color:var(--sub)}
+.kbnav{display:flex;gap:0;overflow-x:auto;margin:10px 0 22px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px}
+.kbst{flex:1 0 130px;display:flex;align-items:center;gap:8px;background:none;border:none;padding:8px 10px;color:var(--sub);font-size:14px;border-radius:10px;cursor:pointer;text-align:left}
+.kbst:disabled{cursor:default;opacity:.6}
+.kbst .c{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--surface)}
+.kbst.done{color:var(--ink)}.kbst.done .c{background:var(--pri-soft);border-color:var(--pri);color:var(--pri)}
+.kbst.now{color:var(--pri);font-weight:700;background:var(--pri-soft)}.kbst.now .c{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.chatwrap{display:flex;flex-direction:column;gap:10px}
+.chatwrap .msg.me .lb{color:var(--pri-ink)}
+.kbfix{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.kbf.on{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok-soft)}
+.kbf-h{display:flex;gap:12px;align-items:center}
+.kbf-av svg{width:56px;height:56px;display:block}
+.kbf-fix{background:var(--pri-soft);border-radius:10px;padding:8px 12px;font-size:14.5px}
+.kbf-fix b{display:block;color:var(--pri);font-size:12.5px}
+.kbmax{width:64px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-align:right}
+.kbpre{white-space:pre-wrap;font-family:var(--sans);font-size:14px;line-height:1.8;margin:0;background:var(--bg);border-radius:10px;padding:12px 14px}
+@media (max-width:640px){.kbst{flex:1 0 120px;font-size:13px}.kbfix{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="logo"><span class="mk" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM8 21h8"/></svg></span>
+      <span>入札・プロポーザル支援AI<small>G4+YORI-AI ／ 株式会社iDea</small></span></div>
+    <div class="who">四万川町 企画課 移住定住係<br>（架空の自治体・デモ）</div>
+  </div>
+  <nav class="stepper" id="steps" aria-label="作業の流れ"></nav>
+</header>
+<main id="view"></main>
+<footer>このデモの自治体（四万川町）・事業者・評価者・実績・ページ番号はすべて架空です。寄り合いの評価者はAIが設定した架空の人物で、発言はシミュレーションです。AIの点数は参考点であり、確定点と最終判断は職員・審査員が行います。</footer>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= サンプルデータ ================= */
+const SAMPLE = {
+  CASE:{title:"移住・定住ポータルサイト構築および運用業務委託", method:"公募型プロポーザル", budget:8800, period:"契約締結日〜2027年3月31日", committee:"10月7日（水）",
+    purpose:"町の暮らし・仕事・住まいの情報を一元化し、移住相談から定住までをつなぐサイトを整備する。",
+    history:"近隣町の移住ポータル構築（2024年度）6,820千円\n本町の旧移住サイト構築（2019年度）4,950千円。担当の異動後、3年で更新が止まった",
+    voices:"移住相談窓口：問い合わせの半分以上は住まいと仕事。空き家バンクの情報が古いまま載っている\n企画課：旧サイトは構築した職員しか更新できなかった。誰が担当しても更新できることが最低条件\n総務課：町の公式サイトはAA準拠。豪雨の際、町外の業者に連絡がつかず掲載が半日遅れた"},
+  CRIT:[{label:"業務理解度",max:15},{label:"提案の具体性・独自性",max:25},{label:"実施体制・スケジュール",max:20},{label:"運用・継続性",max:15},{label:"地域への貢献",max:10}],
+  PRICE_MAX:15,
+  REQS:["職員がCMSで記事を作成・更新できること", "承認ワークフロー（作成者と承認者の分離）", "スマートフォン表示に対応すること", "JIS X 8341-3:2016 AA準拠（公開前の試験と結果の公表）", "相談の予約・問い合わせフォーム（SSL/TLSで暗号化）", "公開前に第三者による脆弱性診断を実施すること", "契約終了時に全データを汎用形式で町へ引き渡すこと", "障害時の初動（平日24時間以内、重大障害は4時間以内）"],
+  BIDDERS:[
+    {id:"A",name:"株式会社ブルーライン・システムズ",place:"大阪市",price:8580,pages:6,pts:["自治体サイト構築実績42件（移住関連11件）、ISMS・Pマーク取得", "汎用CMS、3段階の権限と承認ワークフロー", "AA準拠の試験と第三者の脆弱性診断を実施", "専任4名。大阪本社から遠隔中心で対応", "重大障害は8時間以内に遠隔で一次対応", "見積のうち運用・保守費は28%"]},
+    {id:"B",name:"有限会社しまんとウェブ工房",place:"高知県内（隣町）",price:7150,pages:0,pts:["隣町の事業者。自治体実績2件、地域の事業者サイト40件以上", "自社開発の「しまんとCMS」（利用料が毎年かかる）", "空き家・求人を町内事業者から集めて掲載を代行", "担当2名＋町内雇用1名（予定）。月1回役場を訪問", "アクセシビリティは「配慮」のみ。データ引継ぎの記載なし", "見積のうち運用・保守費は41%"]},
+    {id:"C",name:"移住コンシェルジュ共同企業体",place:"高知県内（NPO＋高知市の制作会社）",price:7920,pages:6,pts:["NPO（企画・取材）と制作会社の共同企業体", "移住者の取材記事を年12本、市民ライター講座", "記事から相談予約へつなぐ導線", "サイトの実装・保守は再委託（委託先は未定）", "アクセシビリティ・脆弱性診断の記載なし", "見積のうち運用費は33%"]}
+  ],
+  reqs:{
+    A:[["ok", "汎用CMS。定型の入力画面とマニュアルを納品（p.4）"], ["ok", "管理者・承認者・作成者の3段階の権限（p.4）"], ["ok", "レスポンシブデザイン（p.4）"], ["ok", "附属書JBに基づく試験と結果の公表（p.5）"], ["ok", "日時を選ぶ予約。SSL/TLSで暗号化（p.4）"], ["ok", "外部の専門会社による診断を実施（p.5）"], ["ok", "HTML・CSV・画像一式で引き渡し（p.6）"], ["partial", "重大障害は8時間以内の遠隔対応で、4時間の基準に届かない。現地対応の記載なし（p.6）"]],
+    B:[["ok", "自社製「しまんとCMS」。町内で操作研修を年4回"], ["ok", "作成者と承認者を分ける承認機能あり"], ["ok", "スマートフォンで見やすい画面"], ["partial", "「文字の大きさや色に配慮」のみ。AA準拠の記載なし"], ["ok", "相談予約を受付。SSL/TLSで暗号化"], ["partial", "自社ツールによる確認のみ。第三者による診断ではない"], ["missing", "データの引き渡しについて記載なし"], ["ok", "平日24時間以内。当日中に役場へ訪問可能"]],
+    C:[["partial", "CMSは再委託先が選定する予定で未確定（p.5）"], ["partial", "承認の流れは再委託先と協議のうえ決定（p.5）"], ["ok", "スマートフォン表示に対応（p.5）"], ["missing", "アクセシビリティの記載なし"], ["ok", "記事から相談予約へつなぐ導線。SSL/TLSで暗号化（p.4）"], ["missing", "脆弱性診断の記載なし"], ["partial", "「協議のうえ決定」との記載のみ（p.6）"], ["partial", "「再委託先の体制による」との記載のみ（p.6）"]]
+  },
+  matrix:{
+    A:["旧サイト停止の原因を「更新が特定の職員に依存」と分析。空き家など情報の鮮度にも言及（p.3）", "汎用CMSと自治体向け標準テンプレート。移住者の記事は構成テンプレート2本分の提供にとどまる（p.4）", "専任4名（PM・デザイナー・エンジニア2名）。欠員時は2週間以内に代替配置。6か月で公開（p.5〜6）", "24時間監視、月5時間の軽微修正、月次報告。重大障害は8時間以内に遠隔対応（p.6）", "町内事業者向けの掲載案内資料の作成のみ（p.6）"],
+    B:["空き家や求人の情報が町内事業者に散らばっていることを課題と整理。町の人と育てる運用を提案", "空き家・求人を不動産2社と商工会から月1回集めて掲載を代行。町内20か所の写真撮影", "管理責任者と兼務の2名＋町内雇用1名（予定）。欠員時の体制の記載なし。5か月で公開", "予算の41%を運用に配分。月1回の役場訪問と年4回の研修。自社CMSの利用料が毎年かかる", "町内在住者の雇用、町内事業者の情報発信の場づくり、撮影写真の町への提供"],
+    C:["移住の決め手は暮らしの実像。更新が止まったのは「載せる話がなかった」からと分析（p.3）", "移住者の取材記事を年12本、写真連載、市民ライター講座、記事から相談予約への導線（p.4）", "NPOが企画・取材、制作会社が制作管理。実装は再委託で委託先未定。7か月で公開（p.5）", "記事制作は継続。システム保守・障害対応・データの扱いは再委託先と協議（p.6）", "市民ライターの育成。取材謝礼や撮影で町内の店を利用（p.6）"]
+  },
+  PERSONAS:[
+    {name:"岸本 澄江",age:64,gender:"女性",values:["手続きの公正さ","事業の継続性"],bias:"過去の失敗事例を重く見やすい",role:"元県庁財政課長／入札監視委員 12年",style:"歴史的視点型",risk:2,conf:8.4,pick:"A",
+     text:"県で入札監視委員をしていた頃、いちばん揉めたのは「安く取った事業者が2年目に撤退した案件」でした。その経験から言うと、A社の自治体実績42件は大きな安心材料です。見積は3者で最も高いものの、B社との差額1,430千円は、数年分の運用が止まるリスクと比べれば説明がつきます。B社は契約終了時のデータ引き渡しが書かれていない点も気になります。",
+     concl:"継続性を重視するならA社。B社を選ぶなら、欠員時の体制とデータ引き渡しを契約で明記させること。",s:{A:[13,19,18,14,4],B:[12,18,13,11,8],C:[11,19,12,10,7]}},
+    {name:"片山 陸",age:31,gender:"男性",values:["技術の持続性","データを町が持ち続けること"],bias:"技術面の評価に寄りやすい",role:"Webエンジニア／自治体CMS構築 7年（東京から高知へ移住）",style:"論理分析型",risk:6,conf:9.1,pick:"A",
+     text:"結論から言うと、技術面でいちばん安全なのはA社です。汎用のCMSでアクセシビリティAA準拠も明記されています。B社は独自開発なので、将来ほかの事業者に引き継ぐときに費用がかさむおそれがあります。C社はCMSも実装先も決まっておらず、アクセシビリティの記載もありません。B社が標準的なCMSとデータの町への帰属を約束するなら、A社と並びます。",
+     concl:"技術的にはA社。B社は「標準CMS＋データの町帰属」を条件にすれば同等。",s:{A:[13,18,18,14,4],B:[12,17,11,9,8],C:[10,17,10,9,7]}},
+    {name:"浜田 千草",age:45,gender:"女性",values:["利用者の実感","暮らしの具体性"],bias:"現場の声を重く見て、技術のリスクを軽く見やすい",role:"移住相談員／元地域おこし協力隊",style:"共感重視型",risk:7,conf:8.2,pick:"C",
+     text:"移住サイトは制度の一覧が充実していれば良い、と一般には言われます。でも、このサイトを見るのは町の人ではなく、移住を迷っている人です。窓口の問い合わせも半分以上が住まいと仕事で、最後の決め手になるのは先に移った人の暮らしの話でした。C社だけが、取材記事と相談予約を一つの流れで設計しています。技術の弱さは、体制で補える種類の弱さだと思います。",
+     concl:"移住を決めてもらうサイトとして、C社がいちばん本質に近い。",s:{A:[11,14,16,12,3],B:[13,19,14,12,8],C:[14,24,15,12,9]}},
+    {name:"西村 慎吾",age:52,gender:"男性",values:["地域内の経済循環","長い目で見た効果"],bias:"理論上の構造を実務より優先しやすい",role:"大学准教授／地域経済学",style:"システム思考型",risk:5,conf:7.3,pick:"B",
+     text:"3者の見積内訳を並べると、運用・保守費の比率はA社28%、B社41%、C社33%です。B社は作って終わりではなく、使い続けることに予算を割いています。旧サイトが3年で止まった反省を踏まえると、ここは大きい。しかも運用の担い手が地域に残ります。初年度の完成度より「直せる人が近くにいるか」が効いてきます。",
+     concl:"長く使うことを前提にするなら、B社の構造がいちばん健全。",s:{A:[12,16,17,12,3],B:[13,20,15,13,10],C:[12,20,13,11,8]}},
+    {name:"島田 巌",age:71,gender:"男性",values:["住民への説明","議会での合意"],bias:"説明のしやすさを成果より優先しやすい",role:"元町長／町議会議員 3期",style:"実践重視型",risk:4,conf:6.6,pick:"B",
+     text:"一つお聞きしたいのは、この選定を議会でどう説明するか、です。「なぜ町外のいちばん高い事業者か」「なぜ実績の少ない事業者か」、どちらを選んでも必ず聞かれます。住民が納得するのは点数そのものより、何を大事にして選んだかが一言で言えるかどうかです。その意味で、地域に担い手が残るB社は筋を通しやすい。ただし体制とデータの扱いは、議会の前に手当てしておくべきです。",
+     concl:"説明のしやすさではB社。体制補強とデータ引き渡しを条件にしてから議会に出すこと。",s:{A:[12,17,17,13,4],B:[13,19,14,12,9],C:[11,19,12,10,8]}}
+  ],
+  common:["3者とも業務を遂行できる水準にある。","見積の差は最大1,430千円。価格だけでは決め手にならない。","旧サイトが止まった反省から、職員が更新でき、運用が続くことが最重要。"],
+  conflicts:["技術的な安全性と継続性（A社）か、地域に担い手が残ること（B社）か、移住者の実感に届く内容（C社）か。"],
+  hidden:["B社は2名体制のため、1名欠けると運用が止まるおそれがある。","C社は実装の再委託先が未記載で、不具合時の責任の所在があいまい。","A社は県内に拠点がなく、災害時など現地対応が必要な場面で遅れが出うる。"],
+  priceCheck:"3者とも上限額の範囲内（上限額の81〜98%）。近隣町の類似案件（6,820千円）と比べると、B社はほぼ同水準、C社は約16%、A社は約26%高い。A社の差額は主に構築費で、運用・保守費の比率は3者で最も低い。",
+  rejects:{
+    A:"見積価格が最も高く、県内に保守拠点がないため、長期の運用で現地対応が必要な場面に懸念が残った。",
+    B:"2名体制のため欠員時の運用継続に懸念があり、契約終了時のデータ引き渡しについて提案に記載がなかった。",
+    C:"実装の再委託先が未確定で、不具合が起きたときの責任の所在が明確でなかった。"},
+  reasons:{
+    A:"自治体サイトの構築実績が豊富で、汎用的なCMSにより職員による更新と将来の事業者変更が容易であり、運用の継続性が最も高いと評価したため。",
+    B:"地域に運用・保守の担い手が残り、運用予算の比率が最も高いなど長期の利用を前提とした提案であり、見積価格も最も低廉であったため。",
+    C:"移住者への取材記事と相談窓口の予約を一体で設計しており、移住を検討する方の判断に最も資する内容であったため。"},
+  conditions:{
+    A:["県内での緊急時対応の方法（連絡体制・到着時間）を仕様書で明記する","移住者の暮らしが伝わるコンテンツの企画を仕様協議で求める"],
+    B:["標準的なCMSの採用と、契約終了時のデータの町への引き渡しを契約で明記する","担当者の欠員時に備えた補欠体制を実施計画書に記載させる","アクセシビリティの準拠レベル（AA）を仕様協議で確定する"],
+    C:["実装を担う再委託先と責任分担を契約前に確定させる","アクセシビリティの準拠レベルとデータの引き渡し方法を契約で明記する"]}
+};
+/* ---- 詳細モードのサンプル（各評価者の詳しい見解） ---- */
+const DETAILS={
+"岸本 澄江":{
+ basis:"私が見ているのは「この事業者は3年後もここにいるか」という一点です。入札監視委員として見てきた不調案件の多くは、提案書の出来ではなく、受注後の体制の細さから崩れていました。A社は自治体サイトの構築実績が42件あり、運用・保守を年間契約で引き受ける前提で工程表が組まれています。専任4名という体制も、担当者が一人抜けても業務が止まらない厚みです。旧サイトが担当者の異動で3年で止まった本町の経験を踏まえると、ここは最も重く見るべき点だと考えます。価格はたしかに3者で最も高く、上限額の97.5%です。ただ、近隣町の類似案件6,820千円との差の多くは構築費で、運用・保守費の比率はむしろ低い。つまり「最初に払って、あとは職員が自走できる」設計です。議会には、安さではなく止まらないことに払ったと説明できます。",
+ concern:"懸念は二つあります。一つは、県内に拠点がないことです。障害時の対応は遠隔で行うとだけ書かれており、台風などで現地対応が必要になったときの動きが見えません。もう一つは価格の説明です。最低価格のB社との差は1,430千円あり、住民の方から「なぜ町外の一番高い業者か」と問われたとき、実績だけでは答えになりません。運用が止まった場合の費用、たとえば作り直しにかかる費用と比べた数字を用意しておく必要があります。B社については、2名体制で欠員時の手当てがなく、契約終了時のデータ引き渡しの記載もありません。これは私の経験では、後で最も揉める種類の空白です。",
+ condition:"A社を選ぶなら、県内での緊急時対応の方法を仕様書に明記させてください。連絡から何時間以内に、誰が来るのか、です。B社を選ぶなら、補欠の担当者を実施計画書に名前で書かせること、そしてデータの町への帰属と引き渡し方法を契約書に入れること。この二つがないままの契約は、監査で必ず指摘されます。",
+ question:"西村先生に伺いたいのは、地域に担い手が残るという利点が、2名体制という弱さを上回ると言える根拠です。"},
+"片山 陸":{
+ basis:"技術面だけで言えば、評価はかなりはっきり分かれます。A社は汎用のCMSを使い、職員向けの更新マニュアルまで納品物に入れています。アクセシビリティもJIS X 8341-3のAA準拠を明記しており、自治体サイトとして求められる水準を満たしています。データはCSVとHTMLで引き渡すとあるので、将来ほかの事業者に移ることもできます。B社は独自開発のCMSです。独自CMSそのものが悪いわけではありませんが、仕組みを知っているのがその会社の2名に限られるので、その人たちがいなくなれば誰も直せません。旧サイトが止まった理由を「担当の異動」と整理されていますが、技術的に見ると「直せる人がいなかった」のが本当の原因だと思います。C社は、CMSを再委託先が選ぶとだけあり、どの製品で誰が作るのかがわかりません。技術点をつける材料がそもそも足りない状態です。",
+ concern:"A社への懸念は、標準テンプレートで作るぶん、見た目や構成がほかの自治体のサイトと似たものになりやすいことです。移住サイトは「この町らしさ」が伝わらないと意味が薄いので、技術的な安全性だけで選ぶと、使われないサイトになる危険があります。B社については、アクセシビリティが「配慮する」の一言だけです。公共のサイトとしては足りません。後から対応すると、作り直しに近い費用がかかることがあります。",
+ condition:"B社を選ぶ場合は、標準的なCMSの採用と、データの町への帰属を条件にしてください。そうすればA社と技術面で並びます。C社を選ぶ場合は、契約前に実装を担う会社と使うCMSを確定させることが最低条件です。",
+ question:"浜田さんに伺いたいのは、C社の技術面の空白を「体制で補える」と言える具体的な方法です。"},
+"浜田 千草":{
+ basis:"移住相談の窓口にいると、問い合わせの半分以上は住まいと仕事の話です。そして実際に移住を決めた人に理由を聞くと、制度の充実より「先に移った人の暮らしが想像できた」という答えが圧倒的に多い。C社の提案は、移住者への取材記事を年12本つくり、読んだ人がそのまま相談の予約に進める流れになっています。これは窓口で私たちが毎日やっていることを、サイトの上に置き換えたものです。A社のサイトはきれいで安全だと思います。でも、見た人が「ここに住んでみたい」と思うかどうかは別の話です。B社は町内の空き家や求人と連携するページを提案していて、ここはC社の次に現場に近いと感じました。",
+ concern:"C社の弱さはよくわかっています。CMSも実装先も決まっていない、アクセシビリティの記載がない、データの引き渡しも「協議のうえ」。技術の方から見れば、点をつけにくい提案です。私が心配しているのはむしろ逆で、技術の点だけで選ぶと、更新されても誰にも読まれないサイトになることです。旧サイトが止まったのも、更新する理由、つまり載せたい話がなかったからではないかと思っています。",
+ condition:"C社を選ぶなら、再委託先とCMSを契約前に確定させ、AA準拠を仕様書に書き込むこと。A社やB社を選ぶなら、移住者の暮らしが伝わる記事の企画を仕様協議で求めてください。どの事業者でも、この中身の部分は町が求めない限り出てきません。",
+ question:"片山さんに伺いたいのは、技術的に安全なサイトが「使われる」ために、町の側で何を用意すればいいかです。"},
+"西村 慎吾":{
+ basis:"3者の見積の内訳を並べると、運用・保守費の比率はA社28%、B社41%、C社33%です。この数字は、各社がこのサイトを「作るもの」と見ているか「使い続けるもの」と見ているかを表しています。B社は予算の4割を運用に割き、月1回の現地打合せと年4回の操作研修が組み込まれています。委託費が町内で使われ、運用の担い手が地域に残るという点で、地域経済の構造として最も健全です。価格も最低で、近隣町の類似案件とほぼ同じ水準です。旧サイトが3年で止まったのは、町の中に直せる人も更新を促す人もいなかったからで、B社の提案はその構造に直接手を当てています。",
+ concern:"私の見方の弱点は、構造の話が実務の細部を追い越しやすいことです。片山さんの指摘どおり、独自CMSは担い手を地域に残す一方で、担い手を2名に固定してしまいます。岸本さんの言う欠員のリスクは、地域経済の観点から見ても「地域にしか直せる人がいない」という逆向きの依存になりえます。また、契約終了時のデータ引き渡しの記載がないのは、町が次の選択肢を持てなくなるという意味で、構造上も大きな欠陥です。",
+ condition:"B社を選ぶなら、標準的なCMSの採用とデータの引き渡しを契約で明記し、欠員時の補欠体制を書かせてください。そのうえで、更新回数や相談予約数といった運用の成果を年度ごとに報告させる仕組みを入れると、翌年度の予算の根拠にもなります。",
+ question:"岸本さんに伺いたいのは、A社の遠隔対応だけの体制で、災害時の情報発信を町が担えるかどうかです。"},
+"島田 巌":{
+ basis:"私は町長として何度も委員会で答弁してきましたが、議員が聞いてくるのは点数ではありません。「なぜその会社なのか」を一言で言えるかどうかです。A社なら「実績と安全性」、B社なら「地元に担い手が残る」、C社なら「移住者の心に届く」。どれも筋は通ります。ただ、町外のいちばん高い会社を選ぶと、実績の説明がどれだけ正しくても「地元を軽く見た」と受け取られやすい。逆に最低価格で地元に近いB社は、住民にも議会にも伝わりやすい。",
+ concern:"説明しやすいからといって、弱いところを残したまま選ぶのは危ない。B社の2名体制とデータ引き渡しの空白は、何か起きたときに必ず「選定のときにわかっていたのか」と問われます。そのときに、わかっていて条件をつけた、と言えるかどうかで、担当者が守られるかどうかが決まります。私の見方は、説明のしやすさを成果より優先しがちです。そこはほかの方の意見で補ってください。",
+ condition:"B社を選ぶなら、体制の補強とデータの扱いを契約の条件にし、議会の委員会の前にその書面を整えておくこと。答弁では「弱点を把握したうえで、条件をつけて選んだ」と説明できるようにしておくのが一番です。",
+ question:"浜田さんに伺いたいのは、C社を選んだ場合、議会で「技術的に大丈夫か」と聞かれたときにどう答えるかです。"}
+};
+const EXTRA_PERSONAS=[
+ {name:"白石 由香",age:38,gender:"女性",values:["誰もが使えること","公共サイトの責任"],bias:"アクセシビリティを他の要素より重く見やすい",role:"ウェブアクセシビリティ診断士／弱視の当事者",style:"倫理重視型",risk:3,conf:8.8,pick:"A",
+  text:"私は弱視で、画面を拡大したり読み上げを使ったりしてサイトを見ています。その立場から、公共のサイトで最初に確かめるのはアクセシビリティです。A社だけがJIS X 8341-3のAA準拠を明記していました。B社は「配慮する」のみ、C社は記載がありません。移住を考える人の中には、高齢の方も障害のある方もいます。読めないサイトは、その人たちにとって存在しないのと同じです。",
+  concl:"公共サイトとしての最低条件を満たしているのはA社だけ。ほかの事業者を選ぶならAA準拠を必ず契約条件に。",
+  s:{A:[13,18,17,13,4],B:[12,17,12,10,8],C:[11,18,10,9,7]},
+  detail:{basis:"自治体のウェブサイトは、JIS X 8341-3のAA準拠を目標にすることが国のガイドラインでも求められています。A社はこれを明記し、公開前の試験と結果の報告まで提案に含めています。移住サイトは写真や動画が多くなりがちで、代替テキストや字幕がないと、読み上げを使う人には何も伝わりません。C社の取材記事は内容として魅力的ですが、写真中心の記事にアクセシビリティの配慮がなければ、届く人が限られます。B社の「配慮する」は、何をどこまでやるのかがわからず、評価のしようがありません。",
+   concern:"私の見方の偏りは自覚しています。アクセシビリティを重く見すぎると、中身の魅力や地域への効果を軽く扱ってしまう。浜田さんの言う「読まれるサイト」であることも大切です。ただ、後から対応しようとすると作り直しに近い費用がかかることが多く、契約の時点で決めておかないと実現しません。",
+   condition:"どの事業者を選ぶ場合も、AA準拠を仕様書に明記し、公開前に試験を行って結果を公表することを条件にしてください。B社とC社は、そのための費用が見積に含まれているかも確認が必要です。",
+   question:"島田さんに伺いたいのは、アクセシビリティへの対応を、議会や住民にどう伝えれば予算として理解されるかです。"}},
+ {name:"早川 颯",age:26,gender:"男性",values:["移住者の目線","町の新しい担い手"],bias:"新しさや勢いを実現性より重く見やすい",role:"移住2年目の町民／ゲストハウス経営",style:"革新推進型",risk:9,conf:6.2,pick:"C",
+  text:"僕は2年前にこの町に移住してきました。移住前にいちばん見たのは、役場のサイトではなく、移住した人のSNSやブログです。そこに書かれていた暮らしの細かい話で、ここに決めました。C社の提案は、まさにそれを町のサイトでやろうとしている。しかも町の人や移住者を取材する側に回す。僕のゲストハウスにも移住を考えている人が泊まりに来るので、そういう人たちに届くサイトになってほしいです。",
+  concl:"移住を決める人の実感にいちばん近いのはC社。技術面は条件で固めれば十分いける。",
+  s:{A:[10,13,15,11,3],B:[13,19,13,12,9],C:[14,24,14,11,10]},
+  detail:{basis:"移住を考える人は、情報の正確さよりも「自分がそこで暮らしているところ」を想像できるかどうかで動きます。A社の提案は制度や支援策の整理としては完璧ですが、それはほかの町のサイトでも同じです。C社の取材記事年12本は、毎月更新する理由そのものになります。旧サイトが止まったのは、載せる話がなかったからだと思っていて、C社の案は更新の中身を仕組みにしている点がいちばん強い。B社の空き家や求人の連携も、移住者から見ればとても実用的で、2番目に良いと思います。",
+   concern:"自分でもわかっているのは、新しいことに惹かれやすいことです。C社の技術面の空白、特にアクセシビリティと再委託先が決まっていないことは、白石さんや片山さんの指摘どおり大きい。記事を作っても、サイトそのものが不安定だと台無しになります。それと、取材される移住者や町民に無理をさせない仕組みも必要です。",
+   condition:"C社を選ぶなら、再委託先とCMSの確定、AA準拠の明記に加えて、記事の本数だけでなく、記事から相談予約に進んだ数を成果として報告させてほしいです。",
+   question:"岸本さんに伺いたいのは、実績の少ない事業者を選ぶとき、町はどこまでリスクを取れるのかです。"}}
+];
+SAMPLE.PERSONAS.forEach(p=>p.detail=DETAILS[p.name]);
+SAMPLE.PERSONAS_ALL=SAMPLE.PERSONAS.concat(EXTRA_PERSONAS);
+/* ---- 評価項目ごとの記載状況（記載あり／要確認／記載なし）と不足している情報 ---- */
+SAMPLE.mxst={A:["ok","ok","ok","partial","partial"],B:["ok","ok","partial","partial","ok"],C:["ok","ok","partial","partial","ok"]};
+SAMPLE.mxgap={
+  A:["","","","重大障害は8時間以内・遠隔のみで、仕様の4時間に届かない。現地対応の記載なし","地域への貢献は掲載案内資料の作成のみ"],
+  B:["","","欠員時の体制の記載なし。町内雇用1名は予定","自社CMSの利用料が毎年かかる。データ引き渡しの記載なし",""],
+  C:["","","実装・保守は再委託で、委託先が未定","システム保守・障害対応・データの扱いが再委託先との協議待ち",""]};
+/* ---- プレゼン・ヒアリングで審査員が聞く質問の候補（提出後は事業者に問い合わせできないため） ---- */
+SAMPLE.questions={
+  A:[{about:"必須要件8・運用・継続性",q:"重大障害の初動は8時間以内（遠隔）とありますが、仕様書の4時間以内にはどう対応されますか。台風などで現地対応が必要な場合、誰が何時間で来られますか。",why:"提案書では8時間・遠隔のみ（p.6）。仕様の4時間に届かない"},
+     {about:"提案の具体性・独自性",q:"標準テンプレートで構築する場合、四万川町らしさや移住者の暮らしは、どのページでどう伝えますか。先輩移住者の記事は、構成テンプレートの提供後に誰が書き続ける想定ですか。",why:"移住者の記事は構成テンプレート2本分の提供のみ（p.4）"},
+     {about:"地域への貢献",q:"町内の事業者や住民と一緒に運用していく取り組みは考えていますか。",why:"町内事業者向けの掲載案内資料の作成のみ（p.6）"}],
+  B:[{about:"必須要件4（アクセシビリティ）",q:"アクセシビリティは「配慮する」との記載です。JIS X 8341-3のAA準拠と、公開前の試験・結果の公表は実施いただけますか。その費用は見積に含まれていますか。",why:"AA準拠の記載なし（「配慮」のみ）"},
+     {about:"必須要件7（データの引き渡し）",q:"契約終了時、自社CMS上の記事・画像・データをどの形式で町に引き渡せますか。次の事業者への移行に協力いただけますか。",why:"データの引き渡しについて記載なし"},
+     {about:"実施体制・スケジュール",q:"担当2名のうち1名が欠けた場合、運用はどう続けますか。補欠の担当者はいますか。",why:"欠員時の体制の記載なし"},
+     {about:"必須要件6（脆弱性診断）",q:"脆弱性の確認は自社ツールとのことですが、第三者による診断を実施いただけますか。",why:"自社ツールによる確認のみ"},
+     {about:"運用・継続性",q:"自社CMSの利用料は年額いくらで、2年目以降の見積に含まれていますか。",why:"利用料が毎年かかるが金額の記載なし"}],
+  C:[{about:"必須要件1・2（CMS・承認の流れ）",q:"CMSと承認の流れは再委託先が決めるとのことですが、どの製品を使い、どの会社が構築と保守を担いますか。いつ決まりますか。",why:"CMS・承認の流れとも再委託先と協議（p.5）"},
+     {about:"必須要件8・運用・継続性",q:"障害時の初動は、共同企業体と再委託先のどちらが、何時間以内に行いますか。不具合が起きたときの責任の所在を教えてください。",why:"「再委託先の体制による」のみ（p.6）"},
+     {about:"必須要件4・6（アクセシビリティ・脆弱性診断）",q:"AA準拠と第三者の脆弱性診断について記載がありません。対応方法と、その費用が見積に含まれているかを教えてください。",why:"どちらも記載なし"},
+     {about:"提案の具体性・独自性",q:"取材記事を年12本とありますが、取材先の確保の見通しと、取材を受ける町民・移住者の負担への配慮を教えてください。",why:"本数の記載のみで取材先の記載なし（p.4）"}]};
+/* ---- 自治体ごとの固定メンバー（寄り合いに毎回入れる視点。最大2名） ---- */
+const FIXED_OPTS=[
+  {key:"zaisei",label:"財政・監査の視点",who:"岸本 澄江（元県庁財政課長／入札監視委員）",desc:"予算の使い方と手続きの公正さを毎回確認したい"},
+  {key:"user",label:"使う側（移住者）の視点",who:"早川 颯（移住2年目の町民）",desc:"サービスを使う住民・利用者の声を毎回入れたい"},
+  {key:"gikai",label:"議会・住民への説明の視点",who:"島田 巌（元町長／町議会議員）",desc:"議会や住民にどう説明できるかを毎回確認したい"},
+  {key:"a11y",label:"誰もが使えるかの視点",who:"白石 由香（アクセシビリティ診断士）",desc:"高齢の方や障害のある方が使えるかを毎回確認したい"}];
+let FIXED=["zaisei","user"];
+const fixedOpts=()=>FIXED.map(k=>FIXED_OPTS.find(o=>o.key===k)).filter(Boolean);
+function samplePersonas(){
+  const all=SAMPLE.PERSONAS_ALL, n=NP();
+  const fixedNames=fixedOpts().map(o=>o.who.split("（")[0]);
+  const fixed=all.filter(p=>fixedNames.includes(p.name)), rest=all.filter(p=>!fixedNames.includes(p.name));
+  return clone(fixed.concat(rest).slice(0,n)).map(p=>(p.fixed=fixedNames.includes(p.name),p));
+}
+SAMPLE.aggregate={method:"コンセンサス型",integrated:"技術と継続性（A社）、地域の担い手と価格（B社）、移住者への訴求（C社）に評価が分かれました。参考点ではB社が上位ですが、B社には体制とデータの扱いに空白があり、条件をつけて選ぶことが前提になります。",
+ strategy:{short:"契約前（〜1か月）：選んだ事業者と仕様を協議し、CMS、データの帰属、補欠体制、AA準拠を書面で確定する",mid:"構築期（〜6か月）：公開前にアクセシビリティ試験を行う。移住者の記事の企画を相談窓口と一緒につくる",long:"運用期（1年〜）：更新回数と相談予約数を年度ごとに報告させ、次年度の予算の根拠にする"},
+ risks:[["担当者の欠員で運用が止まる","中","大","補欠体制を実施計画書に明記させる"],["契約終了時にデータを引き継げない","中","大","データの町への帰属と引き渡し方法を契約で明記する"],["アクセシビリティが不十分なまま公開される","中","中","AA準拠を仕様書に明記し、公開前に試験する"],["議会で選定理由を問われる","高","中","条件つき選定の経緯を判断ログと理由書で示す"]],
+ alt:"仕様協議で、選んだ事業者が標準的なCMSの採用やデータの引き渡しに応じない場合は、次点の事業者と協議する。"};
+
+const clone=o=>JSON.parse(JSON.stringify(o));
+let D=clone(SAMPLE); D.mode="sample";
+
+const PRESETS=[{"key": "iju", "title": "移住・定住ポータルサイト構築および運用業務委託", "case": [{"name": "01_実施要項_移住定住ポータル.pdf", "kind": "PDF", "pages": 5, "text": "［p.1］四万川町 移住・定住ポータルサイト構築及び運用業務委託 公募型プ ロポーザル実施要項 令和 8 年 9 月 1 日 四万川町 企画課 ※本資料は入札 AI のデモ用に作成した架空の資料です。実在の自治体・事業者・人物とは関係あり ません。 1 趣旨 本町では、人口減少と高齢化が進むなか、移住・定住の促進を重点施策に位置づけている。移住相 談の件数は令和 5 年度の 142 件から令和 7 年度は 231 件へ増えている一方、平成 31 年度に構築し た移住定住サイトは担当者の異動後に更新が止まり、令和 4 年度以降は情報が古いまま公開されて いる。 本業務は、町の暮らし・仕事・住まいに関する情報を一元化し、移住相談から定住までを継続して つなぐポータルサイトを構築・運用するものである。技術力に加え、町の実情を踏まえた企画力と、 長期にわたって運用を続けられる体制を持つ事業者を、公募型プロポーザル方式により選定する。 2 業務の概要 項目 内容 業務名 四万川町 移住・定住ポータル サイト構築及び運用業務委託 業務内容 別紙「仕様書」のとおり 履行期間 契約締結日から令和 9 年 3 月 31 日まで（構築及び初年度の 運用） 提案上限額 8,800,000 円（消費税及び地方 消費税を含む） 担当部署 四万川町 企画課 移住定住係 提案上限額は契約予定額を示すものではない。上限額を超える見積を提出した者は失格とする。次 年度以降の運用・保守は、本業務の実績を踏まえて別途契約する予定である。 3 参加資格 参加者は、参加表明書の提出日において次のすべての要件を満たすこと。 (1) 地方自治法施行令第 167 条の 4 の規定に該当しない者であること。 (2) 四万川町の競争入札参加資格者名簿（役務・情報処理）に登録されている者、又は参加表明書 の提出日までに登録を申請した者であること。 (3) 町から指名停止措置を受けている期間中の者でないこと。 (4) 会社更生法又は民事再生法に基づく手続の開始の申立てがなされている者でないこと。\n［p.2］(5) 暴力団員による不当な行為の防止等に関する法律に規定する暴力団又はその構成員の統制下に ある者でないこと。 (6) 過去 5 年以内に、地方公共団体のウェブサイトを構築した実績を 1 件以上有すること。 (7) 共同企業体で参加する場合は、構成員すべてが(1)から(5)を満たし、代表構成員が(6)を満たすこ と。構成員は他の参加者の構成員を兼ねることはできない。\n［p.3］4 スケジュール 手続 日程 公告・要項の配布 令和 8 年 9 月 1 日（火） 質問の受付 9 月 1 日（火）〜9 月 10 日 （木）午後 5 時 質問への回答 9 月 14 日（月）町ホームペー ジに掲載 参加表明書の提出 9 月 16 日（水）午後 5 時まで 提案書・見積書の提出 9 月 26 日（土）午後 5 時まで （郵送は必着） 一次審査（書類審査） 9 月 30 日（水） 二次審査（プレゼンテーション・ヒアリング） 10 月 7 日（水） 審査結果の通知 10 月 14 日（水） 契約の締結 10 月下旬（予定） 5 質問の受付 質問は様式第 2 号（質問書）により、電子メールで提出すること。電話や来庁による質問には応じ ない。回答は質問者名を伏せて町ホームページに掲載する。 6 提出書類 書類 部数 備考 参加表明書（様式第 1 号） 1部 代表者印を押印 会社概要（様式第 3 号） 1部 共同企業体の場合は構成員ごと 実績調書（様式第 4 号） 1部 過去 5 年以内の自治体サイト構築実績 提案書 正本 1 部・副本 8 部 A4 縦・30 ページ以内（表紙・目次を除 く） 見積書・内訳書 1部 内訳は項目・数量・単価がわかるもの 配置予定者の経歴書（様式第 5 号） 1部 資格証の写しを添付\n［p.4］7 提案書の作成要領 提案書は、次の項目の順に記載すること。評価項目との対応がわかるよう、各項目に見出しをつけ ること。 (1) 業務の理解と課題の認識（本町の移住施策と旧サイトの課題をどう捉えているか） (2) サイトの基本方針とコンセプト (3) サイト構成案とコンテンツの提案 (4) 機能の提案（CMS、相談予約、空き家・仕事情報の掲載方法を含む） (5) アクセシビリティ及びセキュリティへの対応 (6) 実施体制（配置予定者の役割・資格・経験）とスケジュール (7) 運用・保守の内容と障害時の対応 (8) 契約終了時のデータの引継ぎ方法 (9) 地域への貢献（町内事業者・住民との連携、地域経済への効果） (10) その他の独自提案 仕様書に定める必須要件については、提案書の中で対応方法を明記すること。記載がない、又は記 載が不十分な事項は二次審査のヒアリングで確認し、必須要件を満たさないと審査委員会が判断し た場合は失格とする。 8 審査の方法 審査は、町が設置する「移住・定住ポータルサイト事業者選定委員会」（以下「委員会」という） が行う。委員会は副町長、企画課長、総務課長、外部有識者 2 名の計 5 名で構成する。 一次審査は提出書類により行い、参加者が 4 者以上の場合は評価点の上位 3 者を二次審査の対象と する。二次審査は、提案内容の説明 20 分、質疑応答 15 分とし、配置予定の管理責任者が説明する こと。\n［p.5］9 評価基準 評価項目 評価の視点 配点 業務理解度 本町の移住施策と旧サイトの課題を正しく理解し、解決の 方向性が示されているか 15 提案の具体性・独自性 サイト構成・コンテンツ・機能が具体的で、本町らしさと 移住希望者の目線が反映されているか 25 実施体制・スケジュール 配置予定者の経験と人数は十分か。欠員時の対応を含め、 工程に無理がないか 20 運用・継続性 職員が更新し続けられる仕組みか。運用・保守の内容、障 害時の対応、データの引継ぎは適切か 15 地域への貢献 町内事業者・住民との連携や、地域経済への効果が見込め るか 10 見積価格 最低見積額 ÷ 当該見積額 × 15（小数点第 2 位を四捨五 入） 15 合計 100 価格以外の評価項目は、各委員が次の 5 段階で評価し、配点に割合を乗じた点数の平均を評価点と する。 評価 内容 割合 A 特に優れている 100% B 優れている 80% C 普通 60% D やや劣る 40% E 劣る・記載がない 0% 評価点の合計が最も高い者を優先交渉権者とする。ただし、合計が 60 点に満たない場合は選定し ない。合計が同点の場合は「提案の具体性・独自性」の点数が高い者を上位とする。 10 失格事項 提出書類に虚偽の記載があった場合、見積額が提案上限額を超えた場合、必須要件を満たさないと 委員会が判断した場合、審査の公平性を害する行為があった場合は失格とする。 11 結果の通知と公表 審査結果は参加者全員に書面で通知する。優先交渉権者の名称、各参加者の評価点（優先交渉権者 以外の名称は伏せる）を町ホームページで公表する。選定されなかった者は、通知の日の翌日から 7 日以内に、選定されなかった理由について書面で説明を求めることができる。 12 問い合わせ先 四万川町 企画課 移住定住係（電話 0880-XX-XXXX／電子メール iju@example.jp）"}, {"name": "02_仕様書_移住定住ポータル.pdf", "kind": "PDF", "pages": 4, "text": "［p.1］四万川町 移住・定住ポータルサイト構築及び運用業務委託 仕様書 ※本資料は入札 AI のデモ用に作成した架空の資料です。実在の自治体・事業者・人物とは関係あり ません。 1 業務名 四万川町 移住・定住ポータルサイト構築及び運用業務委託 2 背景と目的 本町の人口は令和 7 年 10 月現在で 4,812 人であり、10 年前から約 14%減少している。一方、移住 相談の件数は増加しており、令和 7 年度の相談 231 件のうち、住まい（空き家）に関するものが 38%、仕事に関するものが 21%、子育て・教育が 14%を占める。 平成 31 年度に構築した旧移住定住サイト（構築費 4,950 千円）は、特定の職員しか更新方法を知 らず、担当者の異動後の令和 4 年度以降は更新が止まっている。相談窓口では「サイトの情報が古 い」「どこに相談すればよいかわからない」との声が寄せられている。 本業務では、(1) 職員が無理なく更新を続けられる仕組み、(2) 移住希望者が暮らしを具体的に想像 できる情報、(3) 閲覧から相談・定住までを途切れずにつなぐ導線、を備えたポータルサイトを構 築し、初年度の運用を行う。 3 業務の範囲 区分 内容 (1) 設計 要件定義、サイト構成・画面設 計、デザイン (2) 構築 CMS の導入・設定、各機能の 実装、サーバー環境の構築 (3) コンテンツ 旧サイトからの移行（約 120 ページ）、新規コンテンツの制 作 (4) 研修 職員向け操作研修、操作マニュ アルの作成 (5) 運用・保守 公開後から令和 9 年 3 月 31 日 までの運用・保守、月次報告\n［p.2］4 サイト構成 次の区分を基本とし、提案により追加・変更してよい。 区分 主な内容 トップ 新着情報、イベント、相談予約 への導線 暮らし 気候、交通、買い物、医療、地 域の行事 仕事 求人情報、就農・起業支援、地 域おこし協力隊 住まい 空き家バンク、町営住宅、住宅 取得の支援 子育て・教育 保育所、学校、子育て支援制度 支援制度 移住支援金、住宅改修補助など 制度の一覧 先輩移住者の声 移住者へのインタビュー 相談・お問い合わせ 相談予約、問い合わせフォー ム、よくある質問 5 機能要件 (1) CMS：専門知識のない職員が、記事の作成・更新・画像の差し替えを行えること。作成者と承 認者を分ける承認ワークフロー、公開日時の予約、権限の管理（管理者・承認者・作成者）ができ ること。 (2) 相談予約・問い合わせ：オンライン・来庁・電話の相談を、日時を選んで予約できること。入 力内容は SSL/TLS で暗号化し、担当職員へ通知されること。 (3) 空き家・仕事情報：町の空き家バンク（物件情報は月 1 回程度更新）と、町内の求人情報をわ かりやすく掲載できること。掲載・更新の方法を提案すること。 (4) イベントカレンダー：移住体験ツアーや相談会の日程を掲載できること。 (5) 多言語：英語による閲覧に対応すること（自動翻訳でも可）。 (6) アクセス解析：ページごとの閲覧数と、相談予約への到達数を把握できること。\n［p.3］6 非機能要件 (1) アクセシビリティ：JIS X 8341-3:2016 の適合レベル AA に準拠すること。公開前に試験を行い、 その結果をサイト上で公表すること。 (2) セキュリティ：常時 SSL/TLS 化、CMS の管理画面へのアクセス制限を行うこと。公開前に第三 者による脆弱性診断を実施し、指摘事項を是正すること。 (3) 可用性：月間稼働率 99.5%以上を目標とし、日次でバックアップを取得して 30 日分以上保持す ること。 (4) 対応環境：主要なブラウザの最新版と、スマートフォン（iOS・Android）の標準ブラウザで表 示・操作できること。 7 運用・保守要件 (1) 障害時の対応：平日は連絡を受けてから 24 時間以内に初動対応を行うこと。サイトが閲覧でき ないなどの重大な障害は、4 時間以内に初動対応を行うこと。 (2) 月次報告：アクセス状況、相談予約数、更新状況、障害の有無を毎月報告すること。 (3) 軽微な修正：月 5 時間程度までの軽微な修正・操作支援に対応すること。 (4) 災害時の情報発信：台風・大雨などの災害時に、町からの依頼に応じて緊急のお知らせを掲載 できる体制を示すこと。 8 データの帰属と引継ぎ 本業務で作成したコンテンツ、画像、データの著作権及び所有権は町に帰属する。契約終了時又は 事業者が変更となる場合は、すべてのコンテンツとデータを汎用的な形式（CSV、HTML、画像フ ァイル等）で町に引き渡し、次の事業者への移行に協力すること。\n［p.4］9 納品物 要件定義書、設計書、サイト一式、操作マニュアル、アクセシビリティ試験結果報告書、脆弱性診 断報告書、月次報告書、その他町が指示するもの。 10 必須要件 提案は次の必須要件をすべて満たすこと。提案書には各要件への対応方法を明記すること。 No. 必須要件 1 職員が CMS で記事を作成・更 新できること（専門知識不要） 2 承認ワークフロー（作成者と承 認者の分離）を備えること 3 スマートフォン表示に対応する こと 4 JIS X 8341-3:2016 AA 準拠（公 開前の試験と結果の公表） 5 移住相談の予約・問い合わせフ ォーム（SSL/TLS で暗号化） 6 公開前に第三者による脆弱性診 断を実施すること 7 契約終了時に全コンテンツとデ ータを汎用形式で町へ引き渡す こと 8 障害時の初動（平日 24 時間以 内、重大障害は 4 時間以内） 11 その他 本仕様書に定めのない事項は、町と受託者が協議して定める。受託者は、業務上知り得た個人情報 を、四万川町個人情報保護条例その他の関係法令に従って適切に取り扱うこと。"}, {"name": "03_現場ヒアリングメモ.docx", "kind": "Word", "text": "現場ヒアリングメモ（企画課 移住定住係）\n作成：令和8年8月　※本資料は入札AIのデモ用に作成した架空の資料です。実在の自治体・事業者・人物とは関係ありません。\n移住相談窓口（相談員）\n問い合わせの半分以上は住まい（空き家）と仕事。空き家バンクの物件は月1回程度入れ替わるが、旧サイトには2年前の物件が載ったままで、問い合わせのたびにお詫びしている。\n実際に移住を決めた人に理由を聞くと、「先に移った人の暮らしが想像できた」という答えが多い。制度の説明より、住んでいる人の話の方が響く。\n相談の予約は電話が中心。夜や休日にサイトから予約できるとありがたいという声がある。\n企画課 移住定住係\n旧サイトは、構築を担当した職員しか更新方法を知らなかった。異動後は誰も触れなくなった。次は、誰が担当しても更新できることが最低条件。\n係は2名で、サイトの更新にかけられる時間は週に2〜3時間程度。記事を一から書く余裕はない。\n総務課 情報担当\n町の公式ホームページはAA準拠で運用している。移住サイトだけ基準が低いのは困る。\n平成30年の豪雨のとき、町外の保守業者に連絡がつかず、お知らせの掲載が半日遅れた。障害や災害時に誰がどう動くかを、契約で明確にしておきたい。\n商工会\n町内の求人は商工会でも取りまとめている。サイトと連携できるなら、月1回程度なら情報を出せる。"}], "hist": [{"name": "04_過去の発注実績.xlsx", "kind": "Excel", "sheets": 2, "text": "【発注実績】\n年度,件名,発注者,方式,契約額（千円）,受注者,備考\n2019,移住定住サイト構築,四万川町 企画課,指名競争入札,4950,県内事業者,担当の異動後、2022年に更新停止\n2021,観光情報サイト改修,四万川町 産業振興課,随意契約,2310,県内事業者,\n2023,町公式ホームページ全面改修,四万川町 総務課,公募型プロポーザル,9900,県外事業者,AA準拠で運用中\n2024,移住ポータル構築（参考：近隣町）,近隣町,公募型プロポーザル,6820,県内事業者,運用・保守は別契約\n2025,移住体験ツアー運営委託,四万川町 企画課,随意契約,1650,町内団体,\n【移住相談件数】\n年度,相談件数,住まい,仕事,子育て・教育,その他,移住者数（世帯）\n2023,142,52,31,20,39,11\n2024,188,70,40,26,52,14\n2025,231,88,49,32,62,17"}], "bidders": [[{"name": "A_提案書_ブルーライン・システムズ.pdf", "kind": "PDF", "pages": 6, "text": "［p.1］四万川町 移住・定住ポータルサイト構築及び運用業務 提案書 令和 8 年 9 月 26 日 株式会社ブルーライン・システムズ 代表取締役 桑田 恒一 大阪府大阪市北区（本社） ※本資料は入札 AI のデモ用に作成した架空の資料です。実在の自治体・事業者・人物とは関係あり ません。 提案の要点 「職員が更新し続けられる、止まらない移住ポータル」をコンセプトに、自治体サイトで実績のあ る汎用 CMS と標準化した構築手順により、6 か月で品質の安定したサイトを公開します。\n［p.2］1 会社概要と実績 項目 内容 設立 2008 年 資本金 5,000 万円 従業員 86 名（うちウェブ制作・開発 64 名） 認証 ISO/IEC 27001（ISMS）、プラ イバシーマーク 自治体サイト構築実績 42 件（うち移住・定住関連 11 件） 直近の主な実績 年度 発注者 内容 令和 7 年 A県B市 移住・定住ポータルサイト構築・運用 令和 6 年 C県D町 町公式ホームページ全面リニューアル（AA 準拠） 令和 6 年 E県F村 移住体験ツアー予約サイト構築 令和 5 年 G県H市 子育て支援ポータル構築 令和 5 年 I県J町 移住・定住サイト構築・運用\n［p.3］2 業務の理解と課題の認識 旧サイトの更新が止まった原因は、更新方法が特定の職員に依存し、組織として更新する仕組みが なかったことにあると考えます。担当者が替わっても同じ手順で更新でき、承認を経て公開される 仕組みを整えることが最も重要です。 あわせて、空き家や求人など頻繁に変わる情報が古いまま残っていることが、閲覧者の信頼を損ね ています。更新頻度の高い情報は、職員が短時間で入れ替えられる形にする必要があります。 3 基本方針 (1) 誰でも更新できる：定型の入力画面と承認ワークフローで、専門知識なしに更新できる。 (2) 止まらない：汎用 CMS と標準化した運用手順で、担当者や事業者が替わっても運用を継続でき る。 (3) 相談につながる：各ページから相談予約へ 2 クリック以内で到達できる導線を設ける。\n［p.4］4 サイト構成とコンテンツ 仕様書のサイト構成 8 区分を基本とし、「よくある質問」を独立させて 9 区分とします。旧サイト の約 120 ページは、情報の鮮度を確認したうえで移行し、古い情報は町と協議して削除します。 デザインは、当社の自治体向け標準テンプレートを本町向けに調整します。トップページのメイン 写真とカラーは町の風景に合わせて選定します。閲覧の約 7 割がスマートフォンからと想定し、画 面幅に応じて表示が切り替わるレスポンシブデザインとします。先輩移住者の声のページは、イン タビュー記事の構成テンプレート（2 本分）を用意し、職員が取材内容を入力するだけで記事にで きるようにします。 5 機能の提案 機能 提案内容 CMS オープンソースの汎用 CMS を 採用。管理者・承認者・作成者 の 3 段階の権限と承認ワークフ ロー、公開日時の予約に対応 相談予約 オンライン・来庁・電話を選 び、空いている日時を予約。入 力内容は SSL/TLS で暗号化 し、担当職員へメール通知 空き家情報 町の空き家バンクの物件一覧を CSV で取り込み、一覧・地図 で表示。職員が CSV を差し替 えるだけで更新 求人情報 商工会から提供される求人情報 を、定型フォームで職員が登録 イベント カレンダー形式で掲載し、申込 みフォームと連携 多言語 英語の自動翻訳に対応 アクセス解析 ページ別の閲覧数と、相談予約 への到達数を月次で集計\n［p.5］6 アクセシビリティとセキュリティ JIS X 8341-3:2016 の適合レベル AA に準拠します。当社のアクセシビリティ専任チームが、公開前 に同規格附属書 JB に基づく試験を行い、試験結果をサイト上で公表します。職員が作成する記事 も基準を満たすよう、CMS の入力画面に代替テキストの入力欄と、見出し・色使いの自動チェック 機能を設けます。 常時 SSL/TLS 化、WAF の導入、管理画面へのアクセス元の制限を行います。公開前に、外部の専 門会社による第三者の脆弱性診断を実施し、指摘事項をすべて是正したうえで報告書を提出します。 バックアップは日次で取得し、30 日分を保持します。 7 実施体制 役割 氏名 経験・資格 管理責任者（PM） 小池 拓也 自治体サイト構築 15 年、PMP デザイナー 永井 さくら ウェブデザイン 10 年、ウェブアクセシビリティ試験の実 務経験 エンジニア 野口 健介 CMS 構築 12 年、情報処理安全確保支援士 エンジニア 柳田 誠 CMS 構築 6 年 上記 4 名が専任で担当します。欠員が生じた場合は、同等の経験を持つ社内の技術者を 2 週間以内 に配置します。打合せは月 1 回オンラインで行い、キックオフと公開前の 2 回は本町を訪問します。\n［p.6］8 スケジュール 時期 内容 1 か月目 キックオフ（訪問）、要件定義 2 か月目 サイト構成・画面設計、デザイ ン 3〜4 か月目 CMS 構築、機能実装、コンテ ンツ移行 5 か月目 アクセシビリティ試験、脆弱性 診断、是正 6 か月目 職員研修、受入確認、公開（訪 問） 9 運用・保守 項目 内容 監視 24 時間の自動監視 障害の初動 平日は連絡から 24 時間以内。 重大な障害は 8 時間以内に遠隔 で一次対応 軽微な修正 月 5 時間まで 月次報告 アクセス状況、相談予約数、更 新状況、障害の有無 災害時 町からの依頼をメール・電話で 受け付け、遠隔で緊急のお知ら せを掲載 職員向けの操作研修をオンラインで 2 回（公開前・公開 1 か月後）行い、画面の操作手順を示した マニュアルを納品します。 10 データの引継ぎ コンテンツと画像の著作権は町に帰属します。契約終了時には、すべてのページを HTML 形式で、 記事データと空き家・イベント情報を CSV 形式で、画像一式とあわせて引き渡します。汎用 CMS のため、次の事業者への移行も容易です。 11 地域への貢献 公開後、町内の事業者に向けて、求人やイベント情報の掲載方法を案内する説明資料を作成します。"}, {"name": "A_見積書_ブルーライン・システムズ.xlsx", "kind": "Excel", "sheets": 1, "text": "【見積内訳書】\n見積内訳書\n件名：移住・定住ポータルサイト構築および運用業務委託\n提出者：株式会社ブルーライン・システムズ\n金額の単位：千円（税抜）\n区分,項目,数量,単位,単価（千円）,金額（千円）\n構築,要件定義・基本設計,12,人日,55,660\n構築,デザイン制作（トップ・下層テンプレート）,16,人日,50,800\n構築,CMS構築・機能実装,28,人日,50,1400\n構築,相談予約フォーム・イベントカレンダー,8,人日,50,400\n構築,英語自動翻訳の設定,1,式,216,216\n構築,コンテンツ移行（約120ページ）,12,人日,50,600\n構築,アクセシビリティ試験（AA）,1,式,480,480\n構築,第三者による脆弱性診断,1,式,560,560\n構築,職員研修（2回）・マニュアル,1,式,200,200\n構築,プロジェクト管理,6,人日,50,300\n運用・保守（年間）,保守・24時間監視,12,月,112,1344\n運用・保守（年間）,軽微な修正（月5時間）,12,月,50,600\n運用・保守（年間）,月次報告,12,月,20,240\n,小計（税抜）,,,,7800\n,消費税（10%）,,,,780\n,合計（税込）,,,,8580\n,うち構築費（税抜）,,,,5616\n,うち運用・保守（年間）（税抜）,,,,2184\n,運用・保守費の比率（小計に対する割合）,,,,28%"}], [{"name": "B_提案書_しまんとウェブ工房.docx", "kind": "Word", "text": "四万川町 移住・定住ポータルサイト 提案書\n令和8年9月25日\n有限会社しまんとウェブ工房　代表取締役 土屋 健吾\n高知県内（四万川町の隣町）\n※本資料は入札AIのデモ用に作成した架空の資料です。実在の自治体・事業者・人物とは関係ありません。\nはじめに\n私たちは四万川町の隣町で12年間、町内の事業者のホームページを作ってきました。移住サイトは「作ったら終わり」ではなく、町の人と一緒に育てていくものだと考えています。町のすぐ近くにいる私たちだからこそできる、顔の見える運用をご提案します。\n1 会社概要と実績\n項目 内容\n設立 2012年\n従業員 9名\n所在地 高知県内（四万川町役場まで車で25分）\n自治体の実績 2件（隣町の観光情報サイト改修〔令和3年〕、隣町の子育て支援ページ制作〔令和5年〕）\n民間の実績 四万川町内を含む地域の事業者サイト 40件以上\n2 課題の認識\n移住の問い合わせは住まいと仕事に集中していますが、空き家の情報は町内の不動産業者に、求人は商工会や個々の事業者に散らばっています。旧サイトの情報が古くなったのは、町の職員だけで情報を集めて更新しようとしたことにも原因があると考えます。情報を持っている町内の人たちとつながる仕組みが必要です。\n3 基本方針\n(1) 地元で支える：町のすぐ近くにいる担当者が、月に1回役場を訪ね、職員と一緒に更新する。\n(2) 情報を持つ人とつなぐ：空き家と求人は、情報を持つ町内の事業者から定期的に集める。\n(3) 使い続けられる費用：初期費用を抑え、予算の多くを運用に充てる。\n4 サイト構成とコンテンツ\n仕様書の8区分に加え、町内の暮らしが伝わる写真を使った「四万川の一年」ページを設けます。写真は当社が町内20か所で撮影し、町に提供します（著作権は町に帰属）。旧サイトの約120ページは、当社で内容を確認したうえで移行します。\n5 機能の提案\nCMSには、当社が開発し、地域の事業者サイト40件以上で使われている「しまんとCMS」を使います。ボタンが大きく、ワープロ感覚で使えるため、パソコンが得意でない方でも更新できます。作成者と承認者を分ける承認機能と、公開日時の予約機能があります。\n空き家・求人連携ページ：町内の不動産業者2社と商工会から、月1回、空き家と求人の情報を当社が受け取り、掲載を代行します。職員の手間はかかりません。\n相談フォーム：オンライン・来庁・電話の相談予約を受け付けます。通信はSSL/TLSで暗号化します。イベントカレンダー、英語の自動翻訳、アクセス解析にも対応します。\nスマートフォンで見やすい画面にします。\n6 アクセシビリティとセキュリティ\n高齢の方や障害のある方にも見やすいよう、文字の大きさや色の組み合わせに配慮します。\n常時SSL/TLS化を行います。公開前に、当社で脆弱性チェックツールによる確認を行います。バックアップは日次で取得します。\n7 実施体制\n役割 氏名 経験\n管理責任者 土屋 健吾（代表） ウェブ制作18年。自治体案件2件を担当\nデザイナー兼エンジニア 瀬戸 美帆 ウェブ制作9年。しまんとCMSの開発担当\n運用補助（新規雇用） 町内在住者1名 公開後の写真・情報の収集を担当（予定）\n打合せは月1回、役場を訪問して行います。\n8 スケジュール\n時期 内容\n1か月目 打合せ、町内の取材・撮影の計画\n2か月目 デザイン、町内20か所の撮影\n3〜4か月目 構築、空き家・求人連携の準備、コンテンツ移行\n5か月目 操作研修（1回目）、公開\n9 運用・保守\n月1回の役場訪問で、職員と一緒に更新作業を行います。操作研修は町内で年4回行います。障害時は、平日は連絡から24時間以内に対応し、必要に応じて当日中に役場へ伺います。台風などの災害時も、町内から当日中に駆けつけて緊急のお知らせを掲載できます。\n月次報告として、アクセス状況と相談予約数をお届けします。\n10 地域への貢献\n運用補助として町内在住の方を1名雇用する予定です。空き家・求人の情報を町内の事業者から集めることで、事業者にとっても情報発信の場になります。撮影した写真は町のほかの広報にも自由にお使いいただけます。"}, {"name": "B_見積書_しまんとウェブ工房.xlsx", "kind": "Excel", "sheets": 1, "text": "【見積内訳書】\n見積内訳書\n件名：移住・定住ポータルサイト構築および運用業務委託\n提出者：有限会社しまんとウェブ工房\n金額の単位：千円（税抜）\n区分,項目,数量,単位,単価（千円）,金額（千円）\n構築,打合せ・設計,6,人日,45,270\n構築,デザイン制作,10,人日,40,400\n構築,しまんとCMS導入・カスタマイズ,20,人日,40,800\n構築,空き家・求人連携ページ,1,式,435,435\n構築,相談フォーム,4,人日,40,160\n構築,コンテンツ移行（約120ページ）,10,人日,40,400\n構築,操作研修（町内・年4回）,4,回,75,300\n構築,写真撮影（町内20か所）,1,式,350,350\n構築,サーバー構築・初期設定,1,式,320,320\n構築,プロジェクト管理,10,人日,40,400\n運用・保守（年間）,保守・運用（月1回の役場訪問を含む）,12,月,150,1800\n運用・保守（年間）,しまんとCMS 利用料,1,年,480,480\n運用・保守（年間）,サーバー費,12,月,20,240\n運用・保守（年間）,運用補助スタッフ（町内雇用）,1,式,145,145\n,小計（税抜）,,,,6500\n,消費税（10%）,,,,650\n,合計（税込）,,,,7150\n,うち構築費（税抜）,,,,3835\n,うち運用・保守（年間）（税抜）,,,,2665\n,運用・保守費の比率（小計に対する割合）,,,,41%"}], [{"name": "C_提案書_移住コンシェルジュ共同企業体.pdf", "kind": "PDF", "pages": 6, "text": "［p.1］四万川町 移住・定住ポータルサイト構築及び運用業務 提案書 令和 8 年 9 月 26 日 移住コンシェルジュ共同企業体 代表構成員：NPO 法人しまんと暮らし研究所（理事長 若林 奈緒） 構成員：株式会社はりまや制作（高知市、代表取締役 倉田 修平） ※本資料は入札 AI のデモ用に作成した架空の資料です。実在の自治体・事業者・人物とは関係あり ません。 提案の要点 「先輩の暮らしに出会えるサイト」。移住相談の現場を知る NPO と、地域の広報物を手がけてき た制作会社が組み、移住を迷っている人の背中を押す記事と、相談までの導線をつくります。\n［p.2］1 共同企業体の構成と役割 構成員 役割 主な実績 NPO 法人しまんと暮ら し研究所 企画・取材・編集、相談導線の 設計 県の移住相談会に年 20 回出展。移 住者インタビュー冊子「しまんとの 暮らし」発行（令和 6 年） 株式会社はりまや制作 制作管理、デザイン 自治体の広報誌・パンフレット制作 多数。自治体サイト構築 1 件（令和 4 年、県内の村の観光サイト） 実装の再委託先（選定 中） CMS の導入、サイトの実装、シ ステム保守 候補 2 社と協議中。契約後に決定\n［p.3］2 課題の認識 私たちが県の移住相談会で受ける質問は、住まい、仕事、子育て、車の必要性、地域の付き合いの 順に多く、どれも「実際に住んでいる人はどうしているのか」という問いです。移住の決め手は制 度の充実よりも、暮らしの実像を思い描けるかどうかです。 旧サイトの更新が止まったのは、更新する仕組みだけでなく、載せる話がなかったからだと考えま す。毎月新しい暮らしの話が生まれる仕組みがあれば、サイトは自然と更新され続けます。 3 コンセプト 「先輩の暮らしに出会えるサイト」。記事を読んで共感した人が、その記事から直接、相談の予約 に進める流れをつくります。\n［p.4］4 サイト構成とコンテンツ 仕様書の 8 区分のうち、「先輩移住者の声」をサイトの中心に置き、トップページから最初に目に 入る位置に配置します。 取材記事：公開時に 6 本、公開後は毎月 1 本、年 12 本の移住者インタビューを制作します。テー マ例：「子どもの転校、実際どうだった」「車なしで暮らせるか」「空き家を直して住むまで」 「地域の草刈りと付き合い方」「町で起業して 2 年」「単身女性の移住」。 「暮らしの一日」写真連載：移住者の朝から夜までを写真で追う連載を季節ごとに掲載します。 市民ライター：町民と移住者を対象に、取材・執筆の講座を 3 回開き、地域の人が取材者になる仕 組みをつくります。 相談導線：各記事の最後に「この人に話を聞いてみたい」「同じ悩みを相談したい」ボタンを置き、 相談予約（オンライン・来庁・電話）につなげます。入力内容は SSL/TLS で暗号化します。空き家 は町の空き家バンクのページへリンクします。\n［p.5］5 システムと体制 使用する CMS は、再委託先が選定する予定です（候補はオープンソースの CMS など）。職員が記 事を更新できるようにし、承認の流れは再委託先と協議のうえ決定します。スマートフォン表示に 対応します。英語の自動翻訳、アクセス解析、イベントカレンダーを設けます。 役割 氏名・所属 経験 総括責任者 若林 奈緒（NPO） 移住相談 8 年、地域メディア編集 編集長 及川 真理（NPO） 雑誌編集 12 年 取材ライター NPO 所属 3 名 移住者インタビュー 延べ 60 本 制作管理 倉田 修平（はりまや制作） 広報物制作 20 年 サイト実装・保守 再委託先（選定中） — 6 スケジュール 時期 内容 1 か月目 キックオフ、取材先の選定、再 委託先の決定 2〜3 か月目 取材・撮影、デザイン 4〜6 か月目 サイト実装（再委託先）、記事 制作、市民ライター講座 7 か月目 公開\n［p.6］7 運用 記事の制作は公開後も継続し、年 12 本を掲載します。システムの保守体制は、再委託先と協議の うえ決定します。障害時の対応は、再委託先の体制によります。データの取り扱いについては、協 議のうえ決定します。 8 成果の指標 記事の閲覧数に加え、記事から相談予約に進んだ件数を毎月報告します。公開 1 年後に、月 5 件以 上の相談予約をサイト経由で生むことを目標とします。 9 地域への貢献 市民ライター講座を通じて、町の中に発信の担い手を育てます。取材に協力いただいた方には謝礼 をお支払いし、撮影では町内の飲食店や宿泊施設を利用します。"}, {"name": "C_見積書_移住コンシェルジュ共同企業体.xlsx", "kind": "Excel", "sheets": 1, "text": "【見積内訳書】\n見積内訳書\n件名：移住・定住ポータルサイト構築および運用業務委託\n提出者：移住コンシェルジュ共同企業体\n金額の単位：千円（税抜）\n区分,項目,数量,単位,単価（千円）,金額（千円）\n構築,企画・編集方針の策定,1,式,400,400\n構築,取材・記事制作（公開時6本）,6,本,90,540\n構築,撮影,1,式,300,300\n構築,デザイン制作,1,式,984,984\n構築,サイト構築（再委託）,1,式,2000,2000\n構築,相談予約機能,1,式,600,600\n運用（年間）,取材・記事制作（年12本）,12,本,120,1440\n運用（年間）,更新・編集運用,12,月,48,576\n運用（年間）,システム保守（再委託）,1,式,360,360\n,小計（税抜）,,,,7200\n,消費税（10%）,,,,720\n,合計（税込）,,,,7920\n,うち構築費（税抜）,,,,4824\n,うち運用（年間）（税抜）,,,,2376\n,運用・保守費の比率（小計に対する割合）,,,,33%"}]]}, {"key": "kyoryo", "title": "町道橋梁定期点検業務（12橋）", "case": [{"name": "01_入札説明書_橋梁点検.pdf", "kind": "PDF", "pages": 3, "text": "［p.1］四万川町 町道橋梁定期点検業務（12 橋） 入札説明書（総合評価落札 方式・簡易型） 令和 8 年 9 月 8 日 四万川町 建設課 ※本資料は入札 AI のデモ用に作成した架空の資料です。実在の自治体・事業者・人物とは関係あり ません。 1 趣旨 本町が管理する町道橋のうち 12 橋について、道路法施行規則に基づく 5 年に 1 回の定期点検（3 巡 目）を行う。前回（令和 3 年度）の点検で判定Ⅲ（早期措置段階）とされた 2 橋については、補修 の優先順位を判断するための詳細な調査をあわせて行う。価格に加え、技術者の能力、点検手法、 安全管理などを総合的に評価して受注者を決定する。 2 業務の概要 項目 内容 業務名 町道橋梁定期点検業務（12 橋） 業務内容 別紙「特記仕様書」のとおり 履行期間 契約締結日から令和 9 年 2 月 26 日まで 予定価格 14,300,000 円（消費税及び地 方消費税を含む）※事前公表 担当部署 四万川町 建設課 維持係 3 入札参加資格 (1) 地方自治法施行令第 167 条の 4 の規定に該当しない者であること。 (2) 四万川町の建設コンサルタント業務の入札参加資格者名簿（業種：土木関係建設コンサルタン ト、部門：鋼構造及びコンクリート）に登録されていること。 (3) 過去 10 年以内に、国又は地方公共団体が発注した道路橋の定期点検業務を元請として 1 件以上 完了した実績を有すること。 (4) 次の要件を満たす管理技術者を配置できること：技術士（建設部門：鋼構造及びコンクリー ト）又は RCCM（鋼構造及びコンクリート）の資格を有し、道路橋の定期点検業務の実績を有する 者。 (5) 町から指名停止措置を受けている期間中でないこと。\n［p.2］4 スケジュール 手続 日程 公告 令和 8 年 9 月 8 日（火） 質問の受付 9 月 8 日（火）〜9 月 17 日 （木） 質問への回答 9 月 24 日（木） 技術提案書の提出 10 月 2 日（金）午後 5 時まで 評価委員会 10 月 14 日（水） 入札書の提出・開札 10 月 21 日（水）午前 10 時 落札者の決定・通知 10 月 21 日（水） 5 提出書類 書類 内容 技術提案書 A4 縦・10 ページ以内。記載事 項は 6 のとおり 配置予定技術者の資格・実績調書 資格証の写しと業務実績を添付 入札書・入札内訳書 開札日に提出。内訳は項目・数 量・単価がわかるもの 6 技術提案書の記載事項 (1) 配置予定技術者（管理技術者、照査技術者、各点検班の担当技術者）の資格と実績 (2) 業務の実施方針（前回点検結果の活用、判定Ⅲの 2 橋への対応を含む） (3) 点検手法（橋ごとの近接目視の方法、使用する機材、狭い橋・河川上の橋への対応） (4) 安全管理と交通規制（通学路にかかる 3 橋での配慮を含む） (5) 地域の実情の把握と、災害時の協力体制\n［p.3］7 評価の方法 評価値は「技術評価点＋価格評価点」とし、評価値が最も高い者を落札者とする。技術評価点は評 価委員会（副町長、建設課長、外部有識者 1 名）が採点する。 評価項目 評価の視点 配点 技術者の能力 管理技術者・照査技術者の資格と道路橋点検の実績。点検士の 配置 15 業務の実施方針 前回結果との比較、判定Ⅲ橋の詳細調査と補修優先度の示し方 が適切か 20 点検手法の妥当性 全部材の近接目視が確実に行えるか。狭い橋・河川上の橋への 対応 20 安全管理・交通規制 通学時間帯の回避、規制時間の短縮、作業員の安全対策 10 地域精通度 町内の道路・地域の実情の把握、災害時の対応 5 価格評価点 最低入札価格 ÷ 当該入札価格 × 30 30 合計 技術評価点が 35 点に満たない者は、価格にかかわらず落札者としない。 8 問い合わせ先 四万川町 建設課 維持係 100"}, {"name": "02_特記仕様書_橋梁点検.pdf", "kind": "PDF", "pages": 3, "text": "［p.1］町道橋梁定期点検業務（12 橋） 特記仕様書 ※本資料は入札 AI のデモ用に作成した架空の資料です。実在の自治体・事業者・人物とは関係あり ません。 1 対象橋梁 No. 橋梁名 橋長 形式 前回判 定 備考 1 川口橋 42.0m 鋼単純鈑桁 Ⅲ 主桁の腐食。令和 6 年度に補修設計済 2 中ノ瀬 橋 28.5m RC 単純 T 桁 Ⅲ 床版のひび割れ・遊離石灰 3 宮前橋 15.2m RC 床版橋 Ⅱ 通学路 4 小谷橋 8.4m RC 床版橋 Ⅱ 通学路。幅員 3.6m 5 新田橋 22.0m PC 単純 T 桁 Ⅰ 6 谷口橋 6.8m ボックスカルバー ト Ⅰ 7 堂の本 橋 18.0m 鋼単純 H 桁 Ⅱ 幅員 3.8m 8 上組橋 12.5m RC 床版橋 Ⅰ 通学路 9 西川橋 35.0m PC 単純 T 桁 Ⅱ 河川上。水深あり 10 滝下橋 9.0m RC 床版橋 Ⅰ 11 奥谷橋 11.3m 鋼単純 H 桁 Ⅱ 12 平瀬橋 16.8m RC 単純 T 桁 Ⅰ 幅員 4m 未満の橋（小谷橋、堂の本橋）は、橋梁点検車が進入できない。西川橋は河川上にあり、 桁下の点検に工夫を要する。\n［p.2］2 業務内容 (1) 計画準備：前回点検調書の確認、点検計画書の作成 (2) 現地踏査：橋梁の状況、交通・周辺環境の確認 (3) 定期点検：国土交通省「道路橋定期点検要領」に基づく全部材の近接目視と打音検査 (4) 判定Ⅲ橋の詳細調査：川口橋、中ノ瀬橋について損傷の進行状況を定量的に把握し、補修の優 先度を示す (5) 健全性の診断と点検調書の作成（県様式） (6) 報告書の作成：12 橋の健全性一覧、前回との比較、補修の優先順位の提案 3 必須要件 No. 必須要件 1 国土交通省「道路橋定期点検要 領」に準拠すること 2 全部材を近接目視で点検するこ と（ドローン等は補助として 可） 3 管理技術者は技術士（建設部 門）又は RCCM（鋼構造及びコ ンクリート）であること 4 各点検班に道路橋点検士を配置 すること 5 点検調書を県の様式で提出する こと 6 交通規制計画を着手前に提出 し、通学時間帯（7 時〜8 時 30 分、15 時〜17 時）の規制を避 けること 7 判定Ⅲの 2 橋について、損傷の 進行を把握し補修の優先度を示 すこと 8 管理技術者とは別に照査技術者 を配置すること\n［p.3］4 安全管理 交通規制は必要最小限とし、誘導員を配置すること。河川上の作業では救命胴衣の着用と監視員の 配置を徹底すること。 5 成果品 点検計画書、点検調書（県様式・電子データ）、写真台帳、報告書（健全性一覧、前回との比較、 補修優先順位の提案） 6 その他 点検中に緊急の対応が必要な損傷を発見した場合は、直ちに町へ報告すること。"}, {"name": "03_現場ヒアリングメモ.docx", "kind": "Word", "text": "現場ヒアリングメモ（建設課）\n作成：令和8年8月　※本資料は入札AIのデモ用に作成した架空の資料です。実在の自治体・事業者・人物とは関係ありません。\n建設課 維持係（技術担当）\n判定Ⅲの川口橋と中ノ瀬橋は、どちらから補修するかを来年度予算で決めたい。前回からどれだけ悪くなったかが数字でわかる報告がほしい。\n技術職員は1名しかおらず、点検調書を読み解くのに時間がかかる。結論が一目でわかる一覧があると助かる。\n小谷橋と堂の本橋は幅員が狭く、前回は点検車が入れず、点検に時間がかかった。\n地元区長\n通学路の宮前橋・小谷橋・上組橋は、朝夕の通学時間帯の規制を避けてほしい。前回は規制が長く、苦情があった。\n建設課長\n平成30年の豪雨の際、町内の業者がすぐに橋を見に来てくれて助かった。災害時に動ける体制も見ておきたい。"}], "hist": [{"name": "04_過去の発注実績.xlsx", "kind": "Excel", "sheets": 2, "text": "【発注実績】\n年度,件名,発注者,方式,契約額（千円）,受注者,備考\n2016,町道橋梁定期点検（1巡目・12橋）,四万川町 建設課,指名競争入札,8800,県内事業者,\n2021,町道橋梁定期点検（2巡目・12橋）,四万川町 建設課,総合評価落札方式,9570,株式会社土佐コンサルタンツ,判定Ⅲが2橋\n2023,町道橋梁定期点検（参考：近隣町・15橋）,近隣町,総合評価落札方式,13200,県内事業者,資材・人件費の上昇あり\n2024,川口橋 補修設計,四万川町 建設課,指名競争入札,3960,県内事業者,判定Ⅲへの対応\n【前回点検結果】\n橋梁名,判定（2016）,判定（2021）,主な損傷\n川口橋,Ⅱ,Ⅲ,主桁の腐食\n中ノ瀬橋,Ⅱ,Ⅲ,床版のひび割れ・遊離石灰\n宮前橋,Ⅰ,Ⅱ,床版のひび割れ\n小谷橋,Ⅱ,Ⅱ,地覆の剥離\n堂の本橋,Ⅰ,Ⅱ,支承の腐食\n西川橋,Ⅱ,Ⅱ,桁端部の漏水\n奥谷橋,Ⅰ,Ⅱ,塗装の劣化\nその他5橋,Ⅰ,Ⅰ,—"}], "bidders": [[{"name": "A_技術提案書_土佐コンサルタンツ.pdf", "kind": "PDF", "pages": 5, "text": "［p.1］町道橋梁定期点検業務（12 橋） 技術提案書 令和 8 年 10 月 1 日 株式会社土佐コンサルタンツ（高知市） ※本資料は入札 AI のデモ用に作成した架空の資料です。実在の自治体・事業者・人物とは関係あり ません。 提案の要点 前回（令和 3 年度）の本町の点検を担当した経験を生かし、12 橋すべてについて前回データと比較 した経年変化を示します。判定Ⅲの 2 橋は損傷を定量的に測り、補修の優先順位を根拠とともに提 案します。\n［p.2］1 配置予定技術者 役割 氏名 資格 道路橋点検の実績 管理技術者 谷口 修 技術士（建設部門：鋼構造及びコ ンクリート） 延べ 210 橋。前回の本町業務の管 理技術者 照査技術者 堀 真一 技術士（建設部門） 延べ 150 橋 1 班 担当技 術者 細川 亮 道路橋点検士 延べ 120 橋 2 班 担当技 術者 石井 陽菜 道路橋点検士 延べ 80 橋 補助 若手技術 者1名 道路橋点検士 延べ 40 橋 県内の橋梁点検実績は延べ 320 橋。2 班体制で、各班に道路橋点検士を配置します。\n［p.3］2 業務の実施方針 前回の点検調書と写真を電子化し、12 橋すべてで損傷の位置・程度を前回と比較します。変化のあ った損傷は写真を並べて示します。 判定Ⅲの 2 橋では、川口橋の主桁の腐食を板厚測定で、中ノ瀬橋の床版のひび割れを幅と長さの計 測で定量的に把握します。前回からの進行速度と、交通量・迂回路の有無を組み合わせ、補修の優 先順位を提案します。 報告書の冒頭に、12 橋の健全性と優先順位を 1 枚にまとめた一覧を付けます。\n［p.4］3 点検手法 国土交通省の道路橋定期点検要領に準拠し、全部材を近接目視と打音検査で点検します。橋梁点検 車を使い、ドローンは高所の補助撮影に用います。 西川橋は河川上のため、点検車に加えて橋梁点検用の足場を仮設します。 点検調書は県様式で作成し、電子データとあわせて提出します。\n［p.5］4 安全管理・交通規制 規制は片側交互通行とし、誘導員を配置します。通学路の 3 橋は、通学時間帯（7 時〜8 時 30 分、 15 時〜17 時）を避けて作業します。交通規制計画は着手前に提出します。河川上の作業では救命 胴衣の着用と監視員の配置を徹底します。 5 地域の実情と災害時の対応 前回業務で町内の 12 橋を点検しており、道路と周辺の状況を把握しています。災害時は、町の要 請に応じて高知市から技術者を派遣し、緊急点検を行います。"}, {"name": "A_入札内訳書_土佐コンサルタンツ.xlsx", "kind": "Excel", "sheets": 1, "text": "【入札内訳書】\n入札内訳書\n件名：町道橋梁定期点検業務（12橋）\n提出者：株式会社土佐コンサルタンツ\n金額の単位：千円（税抜）\n区分,項目,数量,単位,単価（千円）,金額（千円）\n点検,計画準備,1,式,600,600\n点検,現地踏査,12,橋,35,420\n点検,定期点検（近接目視・打音）,12,橋,540,6480\n点検,橋梁点検車,18,日,80,1440\n点検,交通規制（誘導員）,24,人日,50,1200\n点検,点検調書作成（県様式）,12,橋,100,1200\n詳細調査,判定Ⅲ橋の詳細調査（板厚・ひび割れ計測）,2,橋,150,300\n報告,経年変化レポート,1,式,260,260\n報告,照査,1,式,300,300\n,小計（税抜）,,,,12200\n,消費税（10%）,,,,1220\n,合計（税込）,,,,13420"}], [{"name": "B_技術提案書_四国橋梁技研.docx", "kind": "Word", "text": "町道橋梁定期点検業務（12橋） 技術提案書\n令和8年10月2日　四国橋梁技研株式会社（愛媛県松山市）\n※本資料は入札AIのデモ用に作成した架空の資料です。実在の自治体・事業者・人物とは関係ありません。\n提案の要点\nドローンによる高精細撮影と非破壊検査、AIによる画像解析を組み合わせ、損傷を数値で示します。技術職員が少ない町でも、点検結果をすばやく判断できる報告書を提供します。\n1 配置予定技術者\n役割 氏名 資格 道路橋点検の実績\n管理技術者（照査を兼務） 関根 大輔 RCCM（鋼構造及びコンクリート） 延べ130橋\n担当技術者 菊池 翼 道路橋点検士 延べ90橋\n担当技術者 小野 彩 道路橋点検士、ドローン操縦技能 延べ60橋\n解析担当 AI解析チーム（本社） — —\n照査は管理技術者が兼務し、社内の品質管理部門が確認します。\n2 業務の実施方針\n全橋でドローンによる高精細撮影を行い、画像をAIで解析してひび割れの幅と長さ、腐食の範囲を定量化します。前回の点検調書の数値と比較し、損傷の進行を数値で示します。\n判定Ⅲの2橋では、赤外線による床版内部の空洞の検出と打音検査を行い、補修の優先度を点数化して示します。\n3 点検手法\nドローン撮影を主とし、必要に応じて近接目視を行います。打音検査と赤外線による非破壊検査を組み合わせます。点検車が入れない狭い橋や河川上の橋でも、ドローンで桁下まで撮影できます。\n点検調書は県様式で提出します。加えて、損傷の定量データを一覧にした報告書を提出します。\n4 安全管理・交通規制\nドローン撮影により、交通規制の時間を従来の約半分に短縮できます。交通規制計画は、着手前に町と協議のうえ決定します。\n5 地域の実情と災害時の対応\n松山市の本社から、災害時にはドローンチームを派遣して被害状況を撮影します。"}, {"name": "B_入札内訳書_四国橋梁技研.xlsx", "kind": "Excel", "sheets": 1, "text": "【入札内訳書】\n入札内訳書\n件名：町道橋梁定期点検業務（12橋）\n提出者：四国橋梁技研株式会社\n金額の単位：千円（税抜）\n区分,項目,数量,単位,単価（千円）,金額（千円）\n点検,計画準備,1,式,500,500\n点検,ドローン撮影,12,橋,180,2160\n点検,非破壊検査（打音・赤外線）,12,橋,200,2400\n点検,近接目視（補足）,1,式,800,800\n解析,AI画像解析,12,橋,150,1800\n点検,交通規制（誘導員）,18,人日,50,900\n報告,点検調書作成（県様式）,12,橋,100,1200\n報告,定量データ報告書,1,式,740,740\n報告,打合せ,1,式,500,500\n,小計（税抜）,,,,11000\n,消費税（10%）,,,,1100\n,合計（税込）,,,,12100"}], [{"name": "C_技術提案書_かわせみ測量設計.pdf", "kind": "PDF", "pages": 5, "text": "［p.1］町道橋梁定期点検業務（12 橋） 技術提案書 令和 8 年 10 月 2 日 株式会社かわせみ測量設計（四万川町内） ※本資料は入札 AI のデモ用に作成した架空の資料です。実在の自治体・事業者・人物とは関係あり ません。 提案の要点 町内の事業者として、狭い橋も河川上の橋も、ロープアクセスで確実に近接目視します。通学路と 地域の行事を熟知した規制計画で、住民の負担を最小限にします。\n［p.2］1 配置予定技術者 役割 氏名 資格 道路橋点検の実績 管理技術者 岡田 誠治 RCCM（道路）、道路橋点検士 延べ 45 橋 1 班 担当技術者 岡田 誠治（兼務） 道路橋点検士 — 2 班 担当技術者 協力会社より 1 名 道路橋点検士 延べ 70 橋 当社の点検士 1 名に協力会社から 1 名を加え、2 班体制とします。\n［p.3］2 実施方針と点検手法 ロープアクセス技術により、点検車が入れない小谷橋・堂の本橋、河川上の西川橋を含むすべての 部材に近接して目視・打音検査を行います。国土交通省の道路橋定期点検要領に準拠します。 前回の点検調書を参照して点検し、点検調書は県様式で提出します。判定Ⅲの 2 橋は、損傷の写真 を前回と並べて報告します。\n［p.4］3 安全管理・交通規制 町内の事業者として、通学時間帯や地域の行事の日程を把握しています。規制は最小限とし、通学 時間帯（7 時〜8 時 30 分、15 時〜17 時）を避けます。交通規制計画は着手前に提出します。ロー プアクセス作業は、専門の資格を持つ作業員が 2 名 1 組で行います。\n［p.5］4 地域の実情と災害時の対応 事務所から最も遠い橋まで車で 15 分です。平成 30 年の豪雨の際も、町の要請で当日中に町道の橋 を確認しました。災害時は即日、緊急点検に対応します。"}, {"name": "C_入札内訳書_かわせみ測量設計.xlsx", "kind": "Excel", "sheets": 1, "text": "【入札内訳書】\n入札内訳書\n件名：町道橋梁定期点検業務（12橋）\n提出者：株式会社かわせみ測量設計\n金額の単位：千円（税抜）\n区分,項目,数量,単位,単価（千円）,金額（千円）\n点検,計画準備,1,式,400,400\n点検,現地踏査,12,橋,25,300\n点検,定期点検（ロープアクセス・近接目視）,12,橋,450,5400\n点検,協力会社（道路橋点検士）,1,式,800,800\n点検,交通規制（誘導員）,20,人日,50,1000\n報告,点検調書作成（県様式）,12,橋,150,1800\n報告,報告書,1,式,400,400\n報告,打合せ,1,式,300,300\n,小計（税抜）,,,,10400\n,消費税（10%）,,,,1040\n,合計（税込）,,,,11440"}]]}];
+/* ================= 共通 ================= */
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const r1=x=>Math.round(x*10)/10;
+const yen=n=>Number(n).toLocaleString("ja-JP")+"千円";
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const lines=t=>String(t||"").split(/\n/).map(x=>x.trim()).filter(Boolean);
+const qualMax=()=>sum(D.CRIT.map(c=>c.max));
+const fullMax=()=>qualMax()+D.PRICE_MAX;
+const minPrice=()=>Math.min(...D.BIDDERS.map(b=>b.price));
+function priceScore(b){ return b.price>0 ? r1(minPrice()/b.price*D.PRICE_MAX) : 0; }
+function critAvg(bid,i){ const P=D.PERSONAS; return P.length? r1(sum(P.map(p=>p.s[bid][i]))/P.length):0; }
+function critRange(bid,i){ const v=D.PERSONAS.map(p=>p.s[bid][i]); return Math.max(...v)-Math.min(...v); }
+function isSplit(bid,i){ return D.CRIT[i].max>0 && critRange(bid,i)/D.CRIT[i].max>0.25; }
+function total(bid){ const b=D.BIDDERS.find(x=>x.id===bid); return r1(sum(D.CRIT.map((c,i)=>critAvg(bid,i)))+priceScore(b)); }
+function rank(){ return D.BIDDERS.map(b=>({id:b.id,t:total(b.id)})).sort((a,b)=>b.t-a.t); }
+const bName=id=>(D.BIDDERS.find(b=>b.id===id)||{}).name||id;
+const ST={ok:["ok","記載あり","✓"],partial:["warn","要確認","△"],missing:["ng","記載なし","✕"]};
+/* 評価項目ごとの比較：区分・不足情報・記載箇所 */
+function mxSt(id,i){ const s=(D.mxst&&D.mxst[id]||[])[i]; if(s) return s; const t=String((D.matrix[id]||[])[i]||""); if(!t||t==="—"||/記載なし|記載がない|言及なし/.test(t)) return "missing"; if(/未定|未確定|協議|不明|のみ|あいまい|不十分/.test(t)) return "partial"; return "ok"; }
+function mxGap(id,i){ return (D.mxgap&&D.mxgap[id]||[])[i]||""; }
+function pageRef(t){ const m=[...String(t||"").matchAll(/[（(]((?:p\.|スライド)[^）)]+)[）)]/g)].map(x=>x[1]); return m.length?m.join("、"):""; }
+/* プレゼン質問の候補（サンプルは用意済み。AIの結果がない場合は点検結果から作る） */
+function buildQuestions(){
+  if(D.questions) return D.questions;
+  const Q={};
+  D.BIDDERS.forEach(b=>{
+    const arr=[];
+    (D.reqs[b.id]||[]).forEach((r,i)=>{ if(r[0]==="missing") arr.push({about:`必須要件${i+1}`,q:`「${D.REQS[i]}」について提案書に記載がありません。どのように対応されますか。費用は見積に含まれていますか。`,why:r[1]}); else if(r[0]==="partial") arr.push({about:`必須要件${i+1}`,q:`「${D.REQS[i]}」について、提案書の記載では十分に読み取れません。具体的な方法と、要件を満たす根拠を教えてください。`,why:r[1]}); });
+    D.CRIT.forEach((c,i)=>{ const s=mxSt(b.id,i); if(s!=="ok") arr.push({about:c.label,q:`「${c.label}」について、${mxGap(b.id,i)||"提案書の記載だけでは判断が難しい点"}があります。具体的にご説明ください。`,why:mxGap(b.id,i)||String((D.matrix[b.id]||[])[i]||"")}); });
+    Q[b.id]=arr;
+  });
+  return Q;
+}
+let QSEL=null;
+const stPill=s=>{const x=ST[s]||ST.partial; return `<span class="pill ${x[0]}"><span aria-hidden="true">${x[2]}</span>${x[1]}</span>`;};
+const now=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;};
+
+/* ================= 状態 ================= */
+const STEPS=["材料をそろえる","提案を並べて読む","寄り合いの意見を聞く","採点して選ぶ","説明の書類をつくる"];
+let step=-1, reached=-1, heard=0, timer=null, decision=null, note="", why="", sealed=false, FINAL=null, LOG=[];
+let ymode="detail"; const NP=()=>ymode==="detail"?7:5;
+let sampleFn=null, busy=false, ctl=null, yTab="voices", rTab="req", dTab="reason", maskNames=false;
+const view=document.getElementById("view");
+const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+(async()=>{ try{ if(window.claude&&window.claude.use){ sampleFn=await window.claude.use("sample"); } }catch(e){ sampleFn=null; } refreshLiveNote(); })();
+
+function log(by,text){ LOG.push({t:now(),by,text}); }
+function initFinal(){ if(FINAL) return; FINAL={}; D.BIDDERS.forEach(b=>FINAL[b.id]=D.CRIT.map((c,i)=>Math.round(critAvg(b.id,i)))); }
+function finalTotal(bid){ const b=D.BIDDERS.find(x=>x.id===bid); return r1(sum(FINAL[bid])+priceScore(b)); }
+function finalRank(){ return D.BIDDERS.map(b=>({id:b.id,t:finalTotal(b.id)})).sort((a,b)=>b.t-a.t); }
+function changes(){ const out=[]; D.BIDDERS.forEach(b=>D.CRIT.forEach((c,i)=>{ const r=Math.round(critAvg(b.id,i)); if(FINAL[b.id][i]!==r) out.push({b:b.id,c:c.label,from:r,to:FINAL[b.id][i]}); })); return out; }
+
+function renderSteps(){
+  const nav=document.getElementById("steps");
+  if(step<0){ nav.innerHTML=""; nav.hidden=true; return; }
+  nav.hidden=false;
+  nav.innerHTML=STEPS.map((s,i)=>{
+    const cls=i===step?"now":(i<=reached?"done":"");
+    const ok=i<=reached&&i!==step&&!busy;
+    return `<button class="st ${cls}" data-go="${i}" ${ok?"":"tabindex='-1'"} aria-current="${i===step?"step":"false"}"><span class="c">${i<step||(i<=reached&&i!==step)?"✓":i+1}</span>${s}</button>`;
+  }).join("");
+  nav.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.go; if(i<=reached&&i!==step&&!busy) go(i);}));
+}
+function go(i){
+  if(timer){clearTimeout(timer);timer=null;} seq++;
+  step=i; reached=Math.max(reached,i);
+  renderSteps(); window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+  if(i<0) return vHome();
+  [vMaterials,vRead,vYoriai,vScore,vDocs][i]();
+}
+function pain(q,a){ return `<div class="pain"><div class="q"><b>いま困っていること</b>${q}</div><div class="a"><b>この画面でできること</b>${a}</div></div>`; }
+function resetFlow(){ D.PERSONAS=D.mode==="sample"?samplePersonas():[]; heard=0; decision=null; note=""; why=""; sealed=false; FINAL=null; LOG=[]; reached=-1; yTab="voices"; rTab="req"; dTab="reason"; QSEL=null; }
+
+/* ================= ホーム ================= */
+function vHome(){
+  step=-1; renderSteps();
+  view.innerHTML=`
+  <h1>担当している案件</h1>
+  <p class="lead">締切が近い順に並んでいます。提案書の読み込みから、プレゼンの質問づくり、採点、説明の書類づくりまでを一つの流れで進められます。</p>
+  <h2>直近の予定（締切が近い順）</h2>
+  <div class="tcard scroll"><table><thead><tr><th class="num">残り</th><th>予定</th><th>案件</th><th>いまの状況</th></tr></thead><tbody>
+    <tr><td class="num"><span class="pill warn">2日</span></td><td>公募内容の確定（来年度の公募準備）</td><td>移住体験ツアー企画運営業務委託（令和9年度）</td><td>G4との対話を始めるところ</td></tr>
+    <tr><td class="num"><span class="pill warn">3日</span></td><td>プレゼン質問の確定・審査員へ共有</td><td>${esc(SAMPLE.CASE.title)}</td><td>提案書を受付済み。読み比べはこれから</td></tr>
+    <tr><td class="num"><span class="pill warn">7日</span></td><td>二次審査（プレゼン・ヒアリング）${SAMPLE.CASE.committee}</td><td>${esc(SAMPLE.CASE.title)}</td><td>—</td></tr>
+    <tr><td class="num"><span class="pill">14日</span></td><td>審査委員会</td><td>町道橋梁定期点検業務（12橋）</td><td>資料を受付済み</td></tr>
+    <tr><td class="num"><span class="pill">21日</span></td><td>審査結果の通知・公表</td><td>${esc(SAMPLE.CASE.title)}</td><td>—</td></tr>
+    <tr><td class="num"><span class="pill">28日</span></td><td>提案書の提出期限</td><td>観光案内所の指定管理者選定</td><td>公募中（質問受付が終了）</td></tr>
+  </tbody></table></div>
+  <h2>案件</h2>
+  <div class="cases">
+    <button class="case live" id="openKobo" style="border-color:var(--ok)">
+      <div class="row"><span class="pill ok">公募づくり</span><span class="pill">公募型プロポーザル（予定）</span></div>
+      <h3>移住体験ツアー企画運営業務委託（令和9年度）</h3>
+      <div class="row">これまで随意契約。来年度から公募にする</div>
+      ${flowDots(0)}<div class="row">G4と目的を言葉にし、実施要領・評価基準のたたき台をつくる</div>
+    </button>
+    <button class="case live" id="open">
+      <div class="row"><span class="pill warn">プレゼンまで7日</span><span class="pill">公募型プロポーザル</span></div>
+      <h3>${esc(SAMPLE.CASE.title)}</h3>
+      <div class="row">応募3者／提案書・見積書 6点／二次審査 ${SAMPLE.CASE.committee}</div>
+      ${flowDots(2)}<div class="row">提案書を受付済み。読み比べと質問づくりはこれから</div>
+    </button>
+    <button class="case live" id="openK">
+      <div class="row"><span class="pill">審査まで14日</span><span class="pill">総合評価落札方式（入札）</span></div>
+      <h3>町道橋梁定期点検業務（12橋）</h3><div class="row">応募3者／技術提案書・入札内訳書 6点</div>
+      ${flowDots(2)}<div class="row">必須要件のチェックと技術評価の参考点</div></button>
+    <div class="case off"><div class="row"><span class="pill">提出期限まで28日</span><span class="pill">公募型プロポーザル</span></div><h3>観光案内所の指定管理者選定</h3><div class="row">応募2者（予定）／デモ対象外</div>${flowDots(0)}</div>
+    ${STATIC?"":`<button class="case add" id="add"><h3>＋ 新しい案件で試す</h3><span class="note">案件の概要、必須要件、評価項目、各社の提案要点を入れると、AIがその場で整理と寄り合いを行います。</span></button>`}
+  </div>
+  <h2>寄り合いに毎回入れる視点（町の固定メンバー）</h2>
+  <div class="card"><p style="margin:0 0 10px;font-size:14.5px">四万川町として、どの案件でも毎回聞いておきたい視点を最大2つ選べます。選んだ視点は、案件ごとの専門家に加えて寄り合いに必ず入ります。</p>
+    <div class="choices" id="fixedBox" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${FIXED_OPTS.map(o=>`<label class="choice ${FIXED.includes(o.key)?"sel":""}"><input type="checkbox" value="${o.key}" ${FIXED.includes(o.key)?"checked":""}><span><b>${esc(o.label)}</b><br><span class="note">${esc(o.who)}／${esc(o.desc)}</span></span></label>`).join("")}</div>
+    <p class="note" id="fixedMsg" style="margin:4px 0 0">いま選んでいる視点：${fixedOpts().map(o=>esc(o.label)).join("、")||"なし"}</p></div>
+  <h2>入札・プロポーザル支援AIが引き受ける作業</h2>
+  <div class="helps">
+    <div class="help"><b>公募づくり</b>G4との対話で目的を言葉にし、実施要領・必須要件・評価基準のたたき台をつくって、寄り合いで点検する</div>
+    <div class="help"><b>入札の要件チェック</b>総合評価落札方式で、特記仕様書の必須要件を各社が満たしているかを一覧にする</div>
+    <div class="help"><b>提案書の読み比べ</b>評価項目ごとに各社の記載を「記載あり／要確認／記載なし」で並べ、記載箇所を示す</div>
+    <div class="help"><b>プレゼン質問の候補</b>要確認・記載なしの点を、審査員がプレゼンで聞く質問にまとめる</div>
+    <div class="help"><b>採点の根拠づくり</b>多角的な視点の参考点と理由、割れた項目を示す</div>
+    <div class="help"><b>説明の書類</b>選定理由書・結果通知・公表用の評価結果を下書き</div>
+    <div class="help"><b>説明の練習</b>評価者との1on1や、議会答弁・事業者対応の練習ができる</div>
+    <div class="help"><b>引き継ぎ</b>判断の経緯をログに残し、異動しても追える</div>
+  </div>`;
+  view.querySelector("#open").addEventListener("click",()=>{ D=clone(SAMPLE); D.mode="sample"; resetFlow(); log("職員","案件を開き、評価を開始"); go(0); });
+  if(view.querySelector("#add")) view.querySelector("#add").addEventListener("click",()=>{ UP={case:[],hist:[],bid:{}}; vForm(); });
+  view.querySelector("#openK").addEventListener("click",()=>vNyusatsu());
+  view.querySelector("#openKobo").addEventListener("click",()=>{ if(!KBLOG.length) kbLog("職員","公募づくりを開始"); vKobo(KBS); });
+  view.querySelectorAll("#fixedBox input").forEach(cb=>cb.addEventListener("change",()=>{
+    if(cb.checked){ FIXED.push(cb.value); if(FIXED.length>2){ const drop=FIXED.shift(); const o=view.querySelector(`#fixedBox input[value="${drop}"]`); if(o) o.checked=false; } }
+    else FIXED=FIXED.filter(k=>k!==cb.value);
+    view.querySelectorAll("#fixedBox .choice").forEach(l=>l.classList.toggle("sel",l.querySelector("input").checked));
+    view.querySelector("#fixedMsg").textContent="いま選んでいる視点："+(fixedOpts().map(o=>o.label).join("、")||"なし");
+  }));
+}
+function flowDots(cur){
+  const F=["公募","提案書の受付","読み比べ・質問づくり","プレゼン・審査","結果通知・契約"];
+  return `<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:11.5px">${F.map((f,i)=>`<span style="padding:1px 8px;border-radius:999px;${i<cur?"background:var(--pri-soft);color:var(--pri)":i===cur?"background:var(--pri);color:var(--pri-ink);font-weight:700":"background:var(--bg);color:var(--sub)"}">${f}</span>`).join("")}</div>`;
+}
+
+/* ================= 1. 材料をそろえる ================= */
+const ICON={doc:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>',
+  list:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>',
+  clock:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  voice:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'};
+function vMaterials(){
+  const h=lines(D.CASE.history), v=lines(D.CASE.voices);
+  view.innerHTML=`
+  <a href="#" class="back" id="home">担当案件の一覧へ</a>
+  <h1>${esc(D.CASE.title)}</h1>
+  ${pain("仕様書、各社の提案書、過去の発注資料、窓口の声がばらばらの場所にあり、集めるだけで時間がかかる。前任者がどう判断したかは、本人の頭の中にしか残っていない。","評価に使う材料を一か所にそろえます。過去の発注実績や現場の声も、提案書と同じ土台で読み込みます。")}
+  <div class="grid2">
+    <div class="card"><h3>案件の概要</h3><dl class="kv">
+      <dt>方式</dt><dd>${esc(D.CASE.method)||"—"}</dd>
+      <dt>上限額</dt><dd>${D.CASE.budget?yen(D.CASE.budget)+"（税込）":"—"}</dd>
+      <dt>期間</dt><dd>${esc(D.CASE.period)||"—"}</dd>
+      <dt>評価委員会</dt><dd>${esc(D.CASE.committee)||"—"}</dd></dl>
+      <p class="note" style="margin:10px 0 0">${esc(D.CASE.purpose)}</p></div>
+    <div class="card"><h3>評価項目と配点（${fullMax()}点）</h3>
+      <table><tbody>${D.CRIT.map(c=>`<tr><td style="padding:5px 0">${esc(c.label)}</td><td class="num" style="padding:5px 0">${c.max}点</td></tr>`).join("")}
+      <tr><td style="padding:5px 0">見積価格（算定式）</td><td class="num" style="padding:5px 0">${D.PRICE_MAX}点</td></tr></tbody></table></div>
+  </div>
+  <h2>読み込んだ材料</h2>
+  <div class="grid2">
+    <div class="card mat"><span class="ic">${ICON.doc}</span><div><h3>各社の提案書</h3>
+      <div class="files">${D.BIDDERS.map(b=>(b.docs&&b.docs.length)?b.docs.map(x=>`<span class="file">${b.id}社　${esc(x.name)}<span class="pill ok">${esc(x.kind)}${x.pages?` ${x.pages}ページ`:""}</span></span>`).join(""):`<span class="file">${b.id}社 ${D.mode==="live"?"提案の要点（入力）":"提案書"}${b.pages?`（${b.pages}ページ）`:""}<span class="pill ok">読込済</span></span>`).join("")}</div>
+      ${((D.CASE.docs||[]).length||(D.CASE.histDocs||[]).length)?`<h3 style="margin-top:14px">案件・実績の資料</h3><div class="files">${[...(D.CASE.docs||[]),...(D.CASE.histDocs||[])].map(x=>`<span class="file">${esc(x.name)}<span class="pill ok">${esc(x.kind)}${x.pages?` ${x.pages}ページ`:""}</span></span>`).join("")}</div>`:""}</div></div>
+    <div class="card mat"><span class="ic">${ICON.list}</span><div><h3>仕様書の必須要件（${D.REQS.length}件）</h3>
+      <ul>${D.REQS.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>入力なし</li>"}</ul></div></div>
+    <div class="card mat"><span class="ic">${ICON.clock}</span><div><h3>過去の発注実績</h3>
+      <ul>${h.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>入力なし</li>"}</ul></div></div>
+    <div class="card mat"><span class="ic">${ICON.voice}</span><div><h3>現場の声</h3>
+      <ul>${v.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>入力なし</li>"}</ul></div></div>
+  </div>
+  <div class="actions"><button class="btn" id="next">提案を並べて読む</button></div>`;
+  view.querySelector("#home").addEventListener("click",e=>{e.preventDefault();go(-1);});
+  view.querySelector("#next").addEventListener("click",()=>go(1));
+}
+
+/* ================= 2. 提案を並べて読む ================= */
+function vRead(){
+  if(D.mode==="live" && !D.reqs){ return runRead(); }
+  const tally=id=>{const c={ok:0,partial:0,missing:0}; (D.reqs[id]||[]).forEach(r=>c[r[0]]=(c[r[0]]||0)+1); return c;};
+  const Q=buildQuestions(); if(!QSEL){ QSEL={}; D.BIDDERS.forEach(b=>QSEL[b.id]=(Q[b.id]||[]).map(()=>true)); }
+  const qCount=()=>D.BIDDERS.reduce((a,b)=>a+(QSEL[b.id]||[]).filter(Boolean).length,0);
+  const qTotal=D.BIDDERS.reduce((a,b)=>a+(Q[b.id]||[]).length,0);
+  if(!LOG.some(l=>l.text.startsWith("必須要件"))){ const t={p:0,m:0}; D.BIDDERS.forEach(b=>{const c=tally(b.id); t.p+=c.partial; t.m+=c.missing;}); log("G4+YORI-AI",`必須要件を点検（要確認${t.p}件、記載なし${t.m}件）。プレゼンでの質問候補を${qTotal}件作成`); }
+  const fx=fixedOpts();
+  view.innerHTML=`
+  <h1>提案を並べて読む</h1>
+  ${pain("提案書は各社数十ページ。評価項目ごとに該当箇所を探して読み比べるだけで半日かかる。提出後は事業者に自由に問い合わせられないので、不明な点はプレゼンで聞くしかないが、質問を準備する時間がない。","必須要件と評価項目ごとに、各社の記載を「記載あり／要確認／記載なし」で並べ、記載箇所を示します。要確認・記載なしの点は、プレゼンで審査員が聞く質問の候補としてまとめます。")}
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-t="req" aria-selected="${rTab==="req"}">必須要件のチェック</button>
+    <button class="tab" role="tab" data-t="mx" aria-selected="${rTab==="mx"}">評価項目ごとの比較</button>
+    <button class="tab" role="tab" data-t="q" aria-selected="${rTab==="q"}">プレゼン質問の候補（${qTotal}件）</button>
+  </div>
+  <div id="rbody"></div>
+  <div class="modebar"><p><b>YORI-AIの寄り合いを開きます。</b><br><span class="note">詳細モードは7名が各1,500字前後で見解を述べます。標準モードは5名で、要点を短くまとめます。${fx.length?`<br>町の固定メンバー：${fx.map(o=>esc(o.label)).join("、")}を毎回入れます。`:""}</span></p>
+    <button class="btn" id="next">詳細モードで開く（7名）</button><button class="btn sub" id="nextStd">標準モードで開く（5名）</button></div>`;
+  const body=view.querySelector("#rbody");
+  const draw=()=>{
+    view.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.t===rTab));
+    if(rTab==="req"){
+      body.innerHTML=`
+      <div class="sumrow">${D.BIDDERS.map(b=>{const c=tally(b.id);return `<div class="sumbox"><h3>${b.id}社　${esc(b.name)}</h3>
+        <div class="row" style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill ok">✓ 記載あり ${c.ok}</span><span class="pill warn">△ 要確認 ${c.partial}</span><span class="pill ng">✕ 記載なし ${c.missing}</span></div></div>`;}).join("")}</div>
+      <div class="tcard scroll"><table class="req"><thead><tr><th>必須要件</th>${D.BIDDERS.map(b=>`<th>${b.id}社</th>`).join("")}</tr></thead>
+        <tbody>${D.REQS.map((q,i)=>`<tr><td style="min-width:160px"><b>${esc(q)}</b></td>${D.BIDDERS.map(b=>{const r=(D.reqs[b.id]||[])[i]||["partial","判定なし"];return `<td style="min-width:180px">${stPill(r[0])}<div class="nt">${esc(r[1])}</div></td>`;}).join("")}</tr>`).join("")}</tbody></table></div>
+      <div class="hear"><h3>要確認・記載なしの点は、プレゼンでの質問候補にまとめました</h3>
+        <p class="note" style="margin:4px 0 10px">提案書の提出後は、事業者に自由に問い合わせることができません。確認が必要な点は、プレゼン・ヒアリングで審査員が質問する候補として整理しています。</p>
+        <button class="btn sub" data-goq style="padding:6px 16px;font-size:14px">プレゼン質問の候補を見る（${qTotal}件）</button></div>`;
+    } else if(rTab==="mx"){
+      const t={ok:0,partial:0,missing:0}; D.BIDDERS.forEach(b=>D.CRIT.forEach((c,i)=>t[mxSt(b.id,i)]++));
+      body.innerHTML=`<div class="sumrow"><div class="sumbox" style="flex:1 1 100%"><h3>評価項目ごとの記載状況（${D.BIDDERS.length}者 × ${D.CRIT.length}項目）</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill ok">✓ 記載あり ${t.ok}</span><span class="pill warn">△ 要確認 ${t.partial}</span><span class="pill ng">✕ 記載なし ${t.missing}</span></div></div></div>
+        <div class="tcard scroll"><table class="mx"><thead><tr><th>評価項目</th>${D.BIDDERS.map(b=>`<th>${b.id}社　${esc(b.name)}</th>`).join("")}</tr></thead>
+        <tbody>${D.CRIT.map((c,i)=>`<tr><td>${esc(c.label)}<div class="note">${c.max}点</div></td>${D.BIDDERS.map(b=>{ const tx=(D.matrix[b.id]||[])[i]||"—", st=mxSt(b.id,i), gp=mxGap(b.id,i), pr=pageRef(tx);
+          return `<td>${stPill(st)}<div style="margin-top:4px">${esc(tx)}</div>${gp?`<div class="nt" style="margin-top:4px;color:var(--warn)"><b>不足：</b>${esc(gp)}</div>`:""}<div class="nt" style="margin-top:2px">記載箇所：${pr?esc(pr):"ページ表記なし"}</div></td>`; }).join("")}</tr>`).join("")}
+        <tr><td>見積価格<div class="note">${D.PRICE_MAX}点</div></td>${D.BIDDERS.map(b=>`<td><b>${yen(b.price)}</b>${D.CASE.budget?`<div class="note">上限額の${Math.round(b.price/D.CASE.budget*100)}%</div>`:""}</td>`).join("")}</tr></tbody></table></div>
+        <p class="note" style="margin-top:8px">各セルは提案書の該当箇所の要約です。「要確認」「記載なし」は採点の減点ではなく、プレゼンで確かめる点の目印です。</p>`;
+    } else {
+      body.innerHTML=`<div class="notice">提案書の提出後は、事業者に自由に問い合わせることができません。ここに挙げた点は、<b>プレゼン・ヒアリングの場で審査員が質問する候補</b>です。使う質問を選んでコピーし、審査員に配れます。</div>
+        ${D.BIDDERS.map(b=>`<h2>${b.id}社　${esc(b.name)}（${(Q[b.id]||[]).length}件）</h2>
+        <div class="tcard scroll"><table><thead><tr><th style="width:3.5em;white-space:nowrap">使う</th><th style="min-width:130px">関係する項目</th><th style="min-width:280px">質問の候補</th><th style="min-width:200px">聞く理由（提案書の記載）</th></tr></thead>
+        <tbody>${(Q[b.id]||[]).map((x,k)=>`<tr><td><input type="checkbox" data-q="${b.id}:${k}" ${QSEL[b.id][k]?"checked":""} aria-label="この質問を使う" style="width:18px;height:18px;accent-color:var(--pri)"></td><td><span class="pill pri" style="white-space:normal">${esc(x.about)}</span></td><td>${esc(x.q)}</td><td class="nt">${esc(x.why)}</td></tr>`).join("")||`<tr><td colspan="4">確認が必要な点はありません</td></tr>`}</tbody></table></div>`).join("")}
+        <div class="actions"><button class="btn" id="copyQ">選んだ質問をコピー（<span id="qn">${qCount()}</span>件）</button><span class="note" id="qmsg"></span></div>`;
+      body.querySelectorAll("[data-q]").forEach(cb=>cb.addEventListener("change",()=>{ const [id,k]=cb.dataset.q.split(":"); QSEL[id][+k]=cb.checked; body.querySelector("#qn").textContent=qCount(); }));
+      body.querySelector("#copyQ").addEventListener("click",async()=>{
+        const txt=D.BIDDERS.map(b=>{ const it=(Q[b.id]||[]).filter((x,k)=>QSEL[b.id][k]); return it.length?`【${b.id}社　${b.name}】\n`+it.map((x,k)=>`${k+1}. ${x.q}（${x.about}）`).join("\n"):""; }).filter(Boolean).join("\n\n");
+        let ok=false; try{ await navigator.clipboard.writeText(txt); ok=true; }catch(e){ try{ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); ok=document.execCommand("copy"); ta.remove(); }catch(e2){} }
+        body.querySelector("#qmsg").textContent= ok?`${qCount()}件の質問をコピーしました。`:"コピーできませんでした。表から選んで写してください。";
+        if(ok && !LOG.some(l=>l.text.startsWith("プレゼン質問"))) log("職員",`プレゼン質問を${qCount()}件確定し、審査員に共有`);
+      });
+    }
+    const gq=body.querySelector("[data-goq]"); if(gq) gq.addEventListener("click",()=>{ rTab="q"; draw(); });
+  };
+  view.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{rTab=t.dataset.t;draw();}));
+  draw();
+  const openY=m=>{ if(m!==ymode||!D.PERSONAS.length){ ymode=m; D.PERSONAS=D.mode==="sample"?samplePersonas():[]; heard=0; FINAL=null; decision=null; reached=Math.min(reached,1); LOG=LOG.filter(l=>!l.text.startsWith("寄り合い")); } go(2); };
+  view.querySelector("#next").addEventListener("click",()=>openY("detail"));
+  view.querySelector("#nextStd").addEventListener("click",()=>openY("std"));
+}
+
+/* ================= 3. 寄り合い ================= */
+function seatSVG(n,blank){
+  const cx=180,cy=130,rx=128,ry=86;
+  const seats=Array.from({length:n},(_,i)=>{
+    const a=-Math.PI/2+i*2*Math.PI/n; const x=cx+rx*Math.cos(a), y=cy+ry*Math.sin(a);
+    const p=blank?null:D.PERSONAS[i];
+    return `<g class="seat" id="seat-${i}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">
+      <circle r="23"></circle><text class="ini" text-anchor="middle" dy="5">${p?esc(p.name[0]):"・"}</text>
+      <text class="nm" text-anchor="middle" y="39" font-size="12">${p?esc(p.name.split(/\s/)[0]):""}</text></g>`;
+  }).join("");
+  const title=D.CASE.title.length>11?D.CASE.title.slice(0,10)+"…":D.CASE.title;
+  return `<svg class="round" viewBox="0 0 360 272" role="img" aria-label="寄り合いの席">
+    <ellipse class="tbl" cx="${cx}" cy="${cy}" rx="80" ry="45"></ellipse>
+    <text class="tbl-t" x="${cx}" y="${cy-4}" text-anchor="middle">${esc(title)}</text>
+    <text class="tbl-t" x="${cx}" y="${cy+14}" text-anchor="middle" style="font-weight:400">応募${D.BIDDERS.length}者</text>${seats}</svg>`;
+}
+
+/* ---- 似顔絵（ペルソナの設定から描くイラスト） ---- */
+let avN=0;
+function hashStr(t){ let h=2166136261; for(const c of String(t)){ h^=c.codePointAt(0); h=Math.imul(h,16777619); } return h>>>0; }
+function avatarSVG(p,box){
+  const h=hashStr(p.name+p.role), age=p.age||45, fem=/女/.test(p.gender||"")||(!p.gender&&h%2===0);
+  const skin=["#F6D8C0","#EEC7A6","#E2B48F","#D5A27E"][h%4];
+  const hair= age>=65?["#C9C9C9","#B3B3B3","#DADADA"][h%3] : age>=55?["#4B4540","#6A625B"][h%2] : ["#2A2220","#3C2D25","#4A3627"][h%3];
+  const cloth=["#2F5D8C","#5E7A55","#8A5566","#4B5C6E","#98763A","#6B5B8E"][(h>>>4)%6];
+  const bg=["#E3EEF8","#E6F3EA","#FBEFDD","#F1E9F6","#E9F2F1"][(h>>>8)%5];
+  const glasses= ((h>>>12)%3===0) || (age>=60 && (h>>>13)%2===0);
+  const id="av"+(avN++);
+  let back="", front="";
+  if(fem){
+    if(age>=55){ back=`<path d="M29 44 C28 24 72 24 71 44 L72 58 C66 60 34 60 28 58 Z" fill="${hair}"/>`; front=`<path d="M30 42 C28 17 72 17 70 42 C61 32 43 31 30 42 Z" fill="${hair}"/>`; }
+    else if(age>=38){ back=`<path d="M28 44 C26 22 74 22 72 44 L74 66 C66 69 34 69 26 66 Z" fill="${hair}"/>`; front=`<path d="M30 42 C28 17 72 17 70 42 C64 32 51 30 43 36 C38 38 34 39 30 42 Z" fill="${hair}"/>`; }
+    else { back=`<path d="M27 44 C25 20 75 20 73 44 L76 80 C68 84 32 84 24 80 Z" fill="${hair}"/>`; front=`<path d="M30 43 C28 17 72 17 70 43 C62 31 44 31 30 43 Z" fill="${hair}"/>`; }
+  } else {
+    if(age>=65){ front=`<path d="M31 42 C30 36 33 33 36 33 L36 44 Z M69 42 C70 36 67 33 64 33 L64 44 Z" fill="${hair}"/><path d="M38 29 C44 26 56 26 62 29" stroke="${hair}" stroke-width="2" fill="none"/>`; }
+    else if(age>=45){ front=`<path d="M30 43 C28 18 72 18 70 43 C67 35 62 31 50 31 C40 31 33 35 30 43 Z" fill="${hair}"/>`; }
+    else { front=`<path d="M30 44 C27 16 73 16 70 44 C67 33 58 29 48 30 C41 31 34 35 30 44 Z" fill="${hair}"/><path d="M45 27 C52 25 60 27 64 31" stroke="${hair}" stroke-width="4" fill="none" stroke-linecap="round"/>`; }
+  }
+  const wr = age>=60?`<path d="M36 49 l-3 -1 M64 49 l3 -1 M41 60 q-2 3 0 6 M59 60 q2 3 0 6" stroke="#9C7B66" stroke-width=".8" fill="none" opacity=".7"/>`:"";
+  const gl = glasses?`<g fill="none" stroke="#3B3B3B" stroke-width="1.4"><rect x="36" y="44" width="11" height="8" rx="3"/><rect x="53" y="44" width="11" height="8" rx="3"/><path d="M47 47 h6"/></g>`:"";
+  const brow = fem?`<path d="M37 41 q5 -3 9 0 M54 41 q5 -3 9 0" stroke="${age>=65?"#9A9A9A":hair}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`:`<path d="M37 41 h9 M54 41 h9" stroke="${age>=65?"#8C8C8C":hair}" stroke-width="2" stroke-linecap="round"/>`;
+  const collar = fem?`<path d="M42 76 L50 84 L58 76" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>`:`<path d="M42 75 L50 86 L58 75 L55 73 L50 80 L45 73 Z" fill="#FFFFFF"/><path d="M49 80 L51 80 L52 92 L50 95 L48 92 Z" fill="${["#A33B3B","#2B4C7E","#3D6B4F"][(h>>>6)%3]}"/>`;
+  const pos = box?`x="${box.x}" y="${box.y}" width="${box.w}" height="${box.w}"`:"";
+  return `<svg ${pos} viewBox="0 0 100 100" role="img" aria-label="${esc(p.name)}さんのイラスト"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})"><rect width="100" height="100" fill="${bg}"/>${back}<path d="M16 104 C18 82 33 73 50 73 C67 73 82 82 84 104 Z" fill="${cloth}"/>${collar}<rect x="44" y="62" width="12" height="12" rx="4" fill="${skin}"/><ellipse cx="31" cy="50" rx="3.5" ry="5" fill="${skin}"/><ellipse cx="69" cy="50" rx="3.5" ry="5" fill="${skin}"/><ellipse cx="50" cy="48" rx="19" ry="22" fill="${skin}"/>${front}${brow}<ellipse cx="41.5" cy="48" rx="1.9" ry="2.3" fill="#2B2B2B"/><ellipse cx="58.5" cy="48" rx="1.9" ry="2.3" fill="#2B2B2B"/>${gl}<path d="M50 51 q-1.5 5 1 6" stroke="#B98A6E" stroke-width="1" fill="none"/><ellipse cx="44" cy="58" rx="3" ry="1.6" fill="#F2A08E" opacity=".35"/><ellipse cx="56" cy="58" rx="3" ry="1.6" fill="#F2A08E" opacity=".35"/>${wr}<ellipse class="mo" cx="50" cy="63" rx="4" ry="1.3" fill="#8E3B35"/></g></svg>`;
+}
+function drawSeat(g,p){ g.dataset.face="1"; g.innerHTML=`<circle r="25"></circle>${avatarSVG(p,{x:-22,y:-22,w:44})}<text class="nm" text-anchor="middle" y="40" font-size="12">${esc(p.name.split(/\s/)[0])}</text>`; }
+function setSpeaking(i){ const g=document.getElementById("seat-"+i); if(!g) return; g.classList.add("speaking"); const p=D.PERSONAS[i]; if(p&&!g.dataset.face) drawSeat(g,p); }
+function markSeat(i,p){ const g=document.getElementById("seat-"+i); if(!g) return; if(!g.dataset.face) drawSeat(g,p); g.classList.remove("speaking"); g.classList.add("done"); }
+function detailHTML(p){
+  if(p.detail) return `<h4>評価の根拠</h4><p>${esc(p.detail.basis)}</p><h4>懸念とリスク</h4><p>${esc(p.detail.concern)}</p><h4>選ぶなら付ける条件</h4><p>${esc(p.detail.condition)}</p>${p.detail.question?`<h4>ほかの評価者への問い</h4><p class="q4">${esc(p.detail.question)}</p>`:""}`;
+  if(p.detailErr) return `<p class="note">詳しい見解を作れませんでした。要旨と結論をご覧ください。</p>`;
+  return `<div class="thinking" style="padding:6px 0"><span></span><span></span><span></span> 詳しい見解を書いています</div>`;
+}
+function voiceHTML(p,live){
+  const idx=D.PERSONAS.indexOf(p);
+  return `<article class="voice ${live?"enter talking":"said"}" data-i="${idx}">
+    <div class="face">${avatarSVG(p)}<div class="nmf">${esc(p.name)}</div></div>
+    <div class="bubble">
+      <div style="font-size:13px;color:var(--sub);line-height:1.5;margin-bottom:6px">${p.fixed?'<span class="pill pri" style="margin-right:6px">町の固定メンバー</span>':""}${p.age?p.age+"歳　":""}${esc(p.role)}</div>
+      <blockquote style="margin:0 0 4px;font-size:15.5px">${live?'<span class="said-t"></span><span class="caret"></span>':esc(p.text)}</blockquote>
+      <div class="after">
+        <div class="concl" style="margin-top:8px"><b>結論</b>${esc(p.concl)}</div>
+        <div class="mini"><span class="pill pri">推す：${p.pick}社</span><span>参考点</span>${D.BIDDERS.map(b=>`<span>${b.id}社 <b>${sum(p.s[b.id])}</b>/${qualMax()}</span>`).join("")}</div>
+        <details class="prof"><summary>${esc(p.name.split(/\s/)[0])}さんの設定を見る</summary><dl>
+          <dt>年齢・性別</dt><dd>${p.age||"—"}歳${p.gender?"・"+esc(p.gender):""}</dd>
+          <dt>経歴</dt><dd>${esc(p.role)}</dd>
+          <dt>思考スタイル</dt><dd>${esc(p.style)}</dd>
+          <dt>大事にしていること</dt><dd>${(p.values||[]).map(esc).join("、")||"—"}</dd>
+          <dt>陥りやすい見方</dt><dd>${esc(p.bias||"—")}</dd>
+          <dt>リスク許容度</dt><dd>${p.risk}/10（${p.risk<=3?"慎重派":p.risk>=7?"積極派":"中立"}）</dd>
+          <dt>信頼度</dt><dd>${p.conf.toFixed(1)}/10</dd></dl></details>
+        <div class="detail">${detailHTML(p)}</div>
+        <div style="margin-top:10px"><button class="btn sub" data-talk="${idx}" style="padding:6px 14px;font-size:14px">${esc(p.name.split(/\s/)[0])}さんと話す（1on1）</button></div>
+      </div>
+    </div></article>`;
+}
+let seq=0, skipAll=false;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function present(i,token){
+  const p=D.PERSONAS[i]; const feed=document.getElementById("feed"); if(!feed) return;
+  setSpeaking(i);
+  const typing=!reduce&&!skipAll;
+  feed.insertAdjacentHTML("beforeend",voiceHTML(p,typing));
+  const card=feed.lastElementChild;
+  if(typing){
+    const out=card.querySelector(".said-t"); const t=p.text;
+    for(let k=0;k<t.length;k+=2){ if(token!==seq) return; if(skipAll) break; out.textContent=t.slice(0,k+2); await wait(28); }
+    out.textContent=t; const c=card.querySelector(".caret"); if(c) c.remove();
+    card.classList.remove("talking"); card.classList.add("said");
+  }
+  wireTalk(card);
+  markSeat(i,p);
+}
+function yoriFrame(live){
+  view.innerHTML=`
+  <h1>寄り合いの意見を聞く</h1>
+  ${pain("評価委員によって採点の甘辛が違い、なぜその点なのかが記録に残らない。外部の有識者に意見を聞くと、日程調整だけで数日かかる。","立場の異なる評価者の視点から、参考点と理由をその場で出します。意見が割れた項目や見落としやすい論点も示します。点数はあくまで参考点です。")}
+  <div class="tabs" role="tablist" id="ytabs" ${heard<D.PERSONAS.length||live?"hidden":""}>
+    <button class="tab" role="tab" data-t="voices">${live?NP():D.PERSONAS.length}名の発言（${ymode==="detail"?"詳細モード":"標準モード"}）</button>
+    <button class="tab" role="tab" data-t="sum">参考点と論点</button>
+  </div>
+  <div id="ybody"><p class="illu">評価者の似顔絵は、ペルソナの設定（年齢・性別・経歴）から自動で描いたイラストです。実在の人物ではありません。</p><div class="yoriai">
+    <div class="round-wrap">${seatSVG(live?NP():D.PERSONAS.length,true)}<div class="progress" id="prog"></div>
+      <div class="actions" style="justify-content:center;margin-top:8px" id="yact"></div></div>
+    <div id="feed" aria-live="polite"></div></div></div>
+  <div id="ysum" hidden></div>
+  <div class="actions" id="ynext" hidden><button class="btn" id="next">採点して選ぶ</button></div>`;
+  view.querySelector("#next").addEventListener("click",()=>go(3));
+  view.querySelectorAll("#ytabs .tab").forEach(t=>t.addEventListener("click",()=>{yTab=t.dataset.t;showYTab();}));
+}
+function showYTab(){
+  document.querySelectorAll("#ytabs .tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.t===yTab));
+  document.getElementById("ybody").hidden=yTab!=="voices";
+  const s=document.getElementById("ysum"); s.hidden=yTab!=="sum"; if(!s.innerHTML) s.innerHTML=summaryHTML();
+  if(yTab==="sum") requestAnimationFrame(()=>requestAnimationFrame(()=>s.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%")));
+}
+function vYoriai(){
+  if(D.mode==="live" && !D.PERSONAS.length){ return runYoriai(); }
+  const token=++seq; skipAll=false;
+  yoriFrame(false);
+  const feed=document.getElementById("feed");
+  for(let i=0;i<heard;i++){ feed.insertAdjacentHTML("beforeend",voiceHTML(D.PERSONAS[i],false)); markSeat(i,D.PERSONAS[i]); }
+  wireTalk(feed); updateProg();
+  if(heard>=D.PERSONAS.length){ yDone(); return; }
+  document.getElementById("yact").innerHTML=`<button class="btn sub" id="skip">全員分をすぐに表示</button>`;
+  document.getElementById("skip").addEventListener("click",()=>{ skipAll=true; });
+  (async()=>{
+    while(heard<D.PERSONAS.length){ if(token!==seq) return; await present(heard,token); if(token!==seq) return; heard++; updateProg(); if(!skipAll&&heard<D.PERSONAS.length) await wait(reduce?0:700); }
+    if(token===seq) yDone();
+  })();
+}
+function updateProg(){ const el=document.getElementById("prog"); if(el) el.textContent = heard<D.PERSONAS.length ? `${heard} / ${D.PERSONAS.length} 名が発言しました` : "全員の意見がそろいました"; }
+function yDone(){
+  const a=document.getElementById("yact"); if(a) a.innerHTML="";
+  if(!LOG.some(l=>l.text.startsWith("寄り合い"))) log("G4+YORI-AI",`寄り合い（${ymode==="detail"?"詳細モード・":"標準モード・"}${D.PERSONAS.length}名）で参考点と論点を整理。推奨は${rank()[0].id}社`);
+  const votes={}; D.PERSONAS.forEach(p=>votes[p.pick]=(votes[p.pick]||0)+1); const R=rank();
+  document.getElementById("feed").insertAdjacentHTML("beforeend",`<div class="reco"><h3>寄り合いのまとめ</h3>
+    <p style="margin:0 0 10px;font-size:15px">推す事業者は ${D.BIDDERS.map(b=>`${b.id}社 ${votes[b.id]||0}名`).join("、")} に分かれました。参考点の合計では${R[0].id}社が${r1(R[0].t-R[1].t)<3?"わずかに":""}上回っています。</p>
+    <button class="btn sub" id="toSum">参考点と論点を見る</button></div>
+    <div class="g4"><div class="who4"><span class="g4mk">G4</span>寄り合いが終わりました</div>
+      <p style="margin:0">${D.PERSONAS.length}名の見解が出そろいました。これらの声を聴いて、あなたの中で何が起きましたか。</p>
+      <ul><li>いちばん「そうだ」と感じた意見はありましたか</li><li>逆に「それは違う」と感じた部分はありましたか</li><li>考えに何か変化はありましたか</li></ul>
+      <b style="font-size:14px">評価者ともっと話してみる（1on1）</b>
+      <div class="peeps">${D.PERSONAS.map((p,i)=>`<button class="peep" data-talk="${i}">${avatarSVG(p)}${esc(p.name)}</button>`).join("")}</div>
+      <b style="font-size:14px">説明の練習をする</b>
+      <div class="peeps"><button class="peep" data-practice="giin">🏛 議会で答弁する練習</button><button class="peep" data-practice="vendor">📞 選ばれなかった事業者への説明の練習</button></div>
+    </div>`);
+  wireTalk(document.getElementById("feed"));
+  document.getElementById("toSum").addEventListener("click",()=>{yTab="sum";showYTab();window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});});
+  document.getElementById("ytabs").hidden=false; document.getElementById("ynext").hidden=false;
+  showYTab();
+}
+function summaryHTML(){
+  const R=rank(), TOP=R[0].id;
+  const splits=[]; D.BIDDERS.forEach(b=>D.CRIT.forEach((c,i)=>{ if(isSplit(b.id,i)) splits.push({b:b.id,c:c.label,range:critRange(b.id,i)}); }));
+  const minority=D.PERSONAS.filter(p=>p.pick!==TOP);
+  return `
+  <div class="card"><h3>寄り合いに諮った問い</h3><p style="margin:0;font-size:15.5px">「${esc(D.CASE.title)}」について、応募${D.BIDDERS.length}者のうちどの事業者を優先交渉権者とし、どのような条件をつけるべきか。</p>
+    <p class="note" style="margin:6px 0 0">出力モード：${ymode==="detail"?"詳細モード（評価者7名・各1,500字前後）":"標準モード（評価者5名）"}／集約の方法：${esc((D.aggregate||{}).method||"コンセンサス型")}</p></div>
+  <h2>選定した評価者（${D.PERSONAS.length}名）</h2>
+  <div class="tcard scroll"><table><thead><tr><th>評価者</th><th>立場・経歴</th><th>思考スタイル</th><th class="num">リスク許容度</th><th class="num">信頼度</th><th>推す事業者</th></tr></thead>
+    <tbody>${D.PERSONAS.map(p=>`<tr><td style="white-space:nowrap">${esc(p.name)}（${p.age}）${p.fixed?'<br><span class="pill pri">固定メンバー</span>':""}</td><td>${esc(p.role)}</td><td style="white-space:nowrap">${esc(p.style)}</td><td class="num">${p.risk}/10</td><td class="num">${p.conf.toFixed(1)}/10</td><td>${p.pick}社</td></tr>`).join("")}</tbody></table></div>
+  <h2>参考点の合計</h2>
+  <div class="card"><h3>参考点の合計（${fullMax()}点満点）</h3>
+    <div class="totals">${R.map(r=>`<div class="trow"><span>${r.id}社</span><div class="track"><div class="fill ${r.id===TOP?"best":""}" data-w="${(r.t/fullMax()*100).toFixed(1)}"></div></div><span class="v">${r.t.toFixed(1)}</span></div>`).join("")}</div>
+    <p class="note" style="margin:10px 0 0">${D.PERSONAS.length}名の参考点の平均に、算定式による価格点を足した値です。確定点は次の画面で職員がつけます。</p></div>
+  <h2>項目ごとの参考点</h2>
+  <div class="tcard scroll"><table><thead><tr><th>評価項目</th><th class="num">配点</th>${D.BIDDERS.map(b=>`<th class="num">${b.id}社</th>`).join("")}</tr></thead>
+    <tbody>${D.CRIT.map((c,i)=>`<tr><td>${esc(c.label)}</td><td class="num">${c.max}</td>${D.BIDDERS.map(b=>`<td class="num">${critAvg(b.id,i).toFixed(1)}${isSplit(b.id,i)?' <span class="pill warn flag">割れ</span>':""}</td>`).join("")}</tr>`).join("")}
+    <tr><td>見積価格（算定式）</td><td class="num">${D.PRICE_MAX}</td>${D.BIDDERS.map(b=>`<td class="num">${priceScore(b).toFixed(1)}</td>`).join("")}</tr>
+    <tr><td><b>合計</b></td><td class="num">${fullMax()}</td>${D.BIDDERS.map(b=>`<td class="num"><b>${total(b.id).toFixed(1)}</b></td>`).join("")}</tr></tbody></table></div>
+  <h2>価格の妥当性</h2>
+  <div class="card"><p style="margin:0">${esc(D.priceCheck)}</p></div>
+  <h2>寄り合いで見えたこと</h2>
+  <div class="grid2 find">
+    <div class="card"><h3>共通の見方</h3><ul>${D.common.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="card"><h3>意見が分かれた点</h3><ul>${D.conflicts.map(x=>`<li>${esc(x)}</li>`).join("")}${splits.map(s=>`<li>${s.b}社の「${esc(s.c)}」は評価者間で${s.range}点の開きがある。</li>`).join("")}</ul></div>
+    <div class="card"><h3>見落としやすい論点</h3><ul>${D.hidden.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>特になし</li>"}</ul></div>
+    <div class="card"><h3>少数意見（記録に残します）</h3><ul>${minority.map(p=>`<li>${esc(p.name.split(/\s/)[0])}（${p.pick}社）：${esc(p.concl)}</li>`).join("")||"<li>全員が同じ事業者を推しました。</li>"}</ul></div>
+  </div>
+  <div class="reco"><h3>寄り合いの推奨：${TOP}社を優先交渉権者とし、次の条件をつける</h3>
+    <ol>${(D.conditions[TOP]||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>
+  ${aggHTML()}`;
+}
+function aggHTML(){
+  const A=D.aggregate||{}; if(!A.integrated) return "";
+  const votes={}; D.PERSONAS.forEach(p=>votes[p.pick]=(votes[p.pick]||[]).concat(p.name.split(/\s/)[0]));
+  const st=A.strategy||{};
+  return `<h2>集約と総合推奨</h2>
+  <div class="grid2">
+    <div class="card"><h3>集約の方法：${esc(A.method||"コンセンサス型")}</h3><p style="margin:0 0 8px;font-size:14.5px">${esc(A.integrated)}</p>
+      <h3 style="margin-top:10px">見解の分布</h3><ul style="margin:0;padding-left:1.1em;font-size:14.5px">${D.BIDDERS.map(b=>`<li>${b.id}社を推す：${(votes[b.id]||[]).join("、")||"なし"}</li>`).join("")}</ul></div>
+    <div class="card"><h3>実行の道筋</h3><dl class="kv"><dt>短期</dt><dd>${esc(st.short||"")}</dd><dt>中期</dt><dd>${esc(st.mid||"")}</dd><dt>長期</dt><dd>${esc(st.long||"")}</dd></dl></div>
+  </div>
+  ${(A.risks||[]).length?`<h2>リスクと対策</h2><div class="tcard scroll"><table><thead><tr><th>リスク</th><th>起こりやすさ</th><th>影響</th><th>対策</th></tr></thead><tbody>${A.risks.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("")}</tbody></table></div>`:""}
+  ${A.alt?`<div class="card" style="margin-top:14px"><h3>代わりの筋道</h3><p style="margin:0;font-size:14.5px">${esc(A.alt)}</p></div>`:""}
+  <p class="note" style="margin-top:14px">この分析は「正解」ではなく、判断を後押しするための参考材料です。最終的な判断は職員が行います。</p>`;
+}
+
+/* ================= 4. 採点して選ぶ ================= */
+function vScore(){
+  initFinal();
+  const refTop=rank()[0].id;
+  view.innerHTML=`
+  <h1>採点して選ぶ</h1>
+  ${pain("採点表の集計や転記は手作業。点数を変えた理由が、あとから説明できない。","参考点を見ながら確定点を入力すると、合計と順位がその場で計算されます。参考点から変えた項目と理由は、判断ログに残ります。")}
+  <div class="tcard scroll"><table class="score">
+    <thead><tr><th>評価項目</th><th class="num">配点</th>${D.BIDDERS.map(b=>`<th class="num">${b.id}社</th>`).join("")}</tr></thead>
+    <tbody>${D.CRIT.map((c,i)=>`<tr><td>${esc(c.label)}</td><td class="num">${c.max}</td>${D.BIDDERS.map(b=>`<td class="num"><input class="sc" type="number" min="0" max="${c.max}" step="1" inputmode="numeric" data-b="${b.id}" data-i="${i}" value="${FINAL[b.id][i]}" aria-label="${b.id}社 ${esc(c.label)} 確定点" ${sealed?"disabled":""}><div class="ref">参考 ${critAvg(b.id,i).toFixed(1)}</div></td>`).join("")}</tr>`).join("")}
+    <tr><td>見積価格（算定式）</td><td class="num">${D.PRICE_MAX}</td>${D.BIDDERS.map(b=>`<td class="num">${priceScore(b).toFixed(1)}</td>`).join("")}</tr>
+    <tr><td><b>確定点の合計</b></td><td class="num">${fullMax()}</td>${D.BIDDERS.map(b=>`<td class="num"><b id="ft-${b.id}" style="font-size:18px"></b><div class="ref">参考 ${total(b.id).toFixed(1)}</div></td>`).join("")}</tr></tbody></table></div>
+  <p class="note" style="margin-top:8px">初期値は参考点の平均を丸めた値です。変更したマスは黄色で表示されます。</p>
+  <div class="why" id="why"><label class="lbl" for="whyt">参考点から変えた理由（判断ログに残ります）</label>
+    <textarea id="whyt" placeholder="例：プレゼン審査で欠員時の体制について具体的な回答があったため、実施体制を加点した">${esc(why)}</textarea></div>
+  <h2>選定する事業者</h2>
+  <div class="choices" role="radiogroup" aria-label="選定する事業者" id="choices"></div>
+  <label class="lbl" for="memo">判断の補足（任意）</label>
+  <textarea id="memo" placeholder="例：議会説明の前に、補欠体制を書面で確認する" ${sealed?"disabled":""}>${esc(note)}</textarea>
+  <div class="actions"><button class="btn" id="rec" ${decision?"":"disabled"}>記録して、説明の書類をつくる</button></div>`;
+  const refresh=()=>{
+    const FR=finalRank();
+    FR.forEach(r=>{ const el=document.getElementById("ft-"+r.id); if(el) el.textContent=r.t.toFixed(1); });
+    view.querySelectorAll(".sc").forEach(inp=>inp.classList.toggle("chg",FINAL[inp.dataset.b][+inp.dataset.i]!==Math.round(critAvg(inp.dataset.b,+inp.dataset.i))));
+    document.getElementById("why").classList.toggle("show",changes().length>0);
+    document.getElementById("choices").innerHTML=FR.map((r,k)=>{const b=D.BIDDERS.find(x=>x.id===r.id);return `<label class="choice ${decision===b.id?"sel":""}">
+      <input type="radio" name="pick" value="${b.id}" ${decision===b.id?"checked":""} ${sealed?"disabled":""}>
+      <span><b>${b.id}社　${esc(b.name)}</b><br><span class="note">確定点 ${r.t.toFixed(1)}点${k===0?"（1位）":""}　見積 ${yen(b.price)}${b.id===refTop?"　／　寄り合いの推奨":""}</span></span></label>`;}).join("");
+    document.querySelectorAll("input[name=pick]").forEach(r=>r.addEventListener("change",()=>{ decision=r.value; document.querySelectorAll(".choice").forEach(c=>c.classList.toggle("sel",c.querySelector("input").checked)); document.getElementById("rec").disabled=false; }));
+  };
+  refresh();
+  view.querySelectorAll(".sc").forEach(inp=>inp.addEventListener("input",()=>{
+    const i=+inp.dataset.i, max=D.CRIT[i].max; let v=Math.round(Number(inp.value)); if(!isFinite(v)) v=0; v=Math.max(0,Math.min(max,v));
+    FINAL[inp.dataset.b][i]=v; if(inp.value!==""&&String(v)!==inp.value) inp.value=v; refresh();
+  }));
+  view.querySelector("#whyt").addEventListener("input",e=>why=e.target.value);
+  view.querySelector("#memo").addEventListener("input",e=>note=e.target.value);
+  view.querySelector("#rec").addEventListener("click",()=>{
+    LOG=LOG.filter(l=>!(l.by==="職員"&&(l.text.startsWith("確定点")||/社を選定/.test(l.text))));
+    const ch=changes();
+    log("職員",ch.length?`確定点を入力（参考点から${ch.length}項目を調整：${ch.map(c=>`${c.b}社「${c.c}」${c.from}→${c.to}`).join("、")}）${why?`。理由：${why}`:""}`:"確定点を入力（参考点のとおり）");
+    const FT=finalRank()[0].id;
+    log("職員",`${decision}社を選定${decision!==refTop?`（寄り合いの推奨${refTop}社と異なる）`:""}${decision!==FT?`（確定点1位${FT}社と異なる）`:""}${note?`。補足：${note}`:""}`);
+    go(4);
+  });
+}
+
+/* ================= 5. 説明の書類をつくる ================= */
+function docReason(id){
+  const FR=finalRank(), FTOP=FR[0].id, b=D.BIDDERS.find(x=>x.id===id);
+  const d=new Date(); const ds=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+  const views=D.PERSONAS.map(p=>p.role.split(/[／/（(]/)[0]).filter(Boolean).join("、");
+  const others=FR.filter(r=>r.id!==id); const conds=D.conditions[id]||[];
+  let n=0; const no=()=>["一","二","三","四","五","六","七","八","九","十"][n++];
+  return `<div class="doc" id="doc"><div class="date">${ds}</div><h2>選定理由書（案）</h2>
+    <h4>${no()}　件名</h4><p>${esc(D.CASE.title)}</p>
+    <h4>${no()}　選定方法</h4><p>${esc(D.CASE.method||"提案評価")}により、応募のあった${D.BIDDERS.length}者の提案について、仕様書の必須要件の充足を確認したうえで、評価項目（${fullMax()}点満点）に基づき評価を行った。評価にあたっては、G4+YORI-AIにより${esc(views)}の各視点からの参考点と論点の整理を得たうえで、職員が確定点をつけた。見積価格は算定式により機械的に点数化した。</p>
+    <h4>${no()}　評価結果</h4><table><thead><tr><th>事業者</th><th class="num">確定点</th><th class="num">参考点</th></tr></thead><tbody>${FR.map(r=>`<tr><td>${r.id}　${esc(bName(r.id))}</td><td class="num">${r.t.toFixed(1)}</td><td class="num">${total(r.id).toFixed(1)}</td></tr>`).join("")}</tbody></table>
+    <h4>${no()}　選定した事業者</h4><p>${b.id}　${esc(b.name)}（見積額 ${yen(b.price)}）</p>
+    <h4>${no()}　選定の理由</h4><p>${esc(D.reasons[id]||"")}</p>${id!==FTOP?`<p>なお、確定点では${FTOP}社が上位であったが、上記の理由を重視し、職員の判断により本事業者を選定した。</p>`:""}
+    <h4>${no()}　価格の妥当性</h4><p>${esc(D.priceCheck)}</p>
+    <h4>${no()}　選定しなかった事業者と理由</h4>${others.map(r=>`<p>${r.id}　${esc(bName(r.id))}：${esc((D.rejects[r.id]||"").replace(/。$/,""))}。</p>`).join("")}
+    ${conds.length?`<h4>${no()}　契約にあたっての条件</h4>${conds.map((x,i)=>`<p>（${i+1}）${esc(x.replace(/。$/,""))}。</p>`).join("")}`:""}
+    <h4>${no()}　評価の公正性について</h4><p>AIの参考点は判断材料として用い、確定点と選定は職員が行った。評価者間で参考点に大きな開きが生じた項目、少数意見、参考点と確定点の差はすべて判断ログに記録し、照会に応じて開示できる。</p></div>`;
+}
+function docNotice(){
+  const FR=finalRank(); const top=FR[0].t; const others=FR.filter(r=>r.id!==decision);
+  const d=new Date(); const ds=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+  return others.map(r=>`<div class="doc" style="margin-bottom:18px"><div class="date">${ds}</div>
+    <div class="to">${esc(bName(r.id))}　御中</div>
+    <h2 style="font-size:17px;letter-spacing:.05em">審査結果について（通知）</h2>
+    <p>先般ご応募いただいた「${esc(D.CASE.title)}」${esc(D.CASE.method||"")}について、審査の結果、貴社は優先交渉権者に選定されませんでしたので通知します。</p>
+    <p>貴社の評価点：${r.t.toFixed(1)}点（${FR.findIndex(x=>x.id===r.id)+1}位／${FR.length}者中）<br>最高評価点：${top.toFixed(1)}点</p>
+    <p>主な理由：${esc((D.rejects[r.id]||"").replace(/。$/,""))}。</p>
+    <p>評価の内容についてご不明な点がある場合は、本通知の日の翌日から起算して7日以内に、企画課までお問い合わせください。</p></div>`).join("");
+}
+function docPublic(){
+  const FR=finalRank();
+  const nm=(id,k)=> (maskNames && id!==decision) ? `${["","甲","乙","丙","丁","戊"][k]||""}者` : esc(bName(id));
+  let k=0;
+  return `<label class="chk"><input type="checkbox" id="mask" ${maskNames?"checked":""}> 選定されなかった事業者の名称を伏せる</label>
+  <div class="tcard scroll"><table><thead><tr><th>事業者</th>${D.CRIT.map(c=>`<th class="num">${esc(c.label)}<br>（${c.max}）</th>`).join("")}<th class="num">価格<br>（${D.PRICE_MAX}）</th><th class="num">合計<br>（${fullMax()}）</th><th>結果</th></tr></thead>
+  <tbody>${FR.map(r=>{const b=D.BIDDERS.find(x=>x.id===r.id); const label=r.id===decision?esc(b.name):nm(r.id,++k); return `<tr><td>${label}</td>${FINAL[r.id].map(v=>`<td class="num">${v}</td>`).join("")}<td class="num">${priceScore(b).toFixed(1)}</td><td class="num"><b>${r.t.toFixed(1)}</b></td><td>${r.id===decision?'<span class="pill ok">優先交渉権者</span>':""}</td></tr>`;}).join("")}</tbody></table></div>
+  <p class="note" style="margin-top:8px">町のホームページで公表する評価結果の表です。公表の範囲は町の方針に合わせて調整してください。</p>`;
+}
+function docLog(){
+  return `<ol class="log">${LOG.map(l=>`<li class="${l.by==="職員"?"human":""}"><span class="t">${esc(l.t)}</span><span class="pill ${l.by==="職員"?"ok":"pri"} by">${esc(l.by)}</span><div>${esc(l.text)}</div></li>`).join("")}</ol>
+  <p class="note">AIが行ったこと（青）と、職員が判断したこと（緑）を分けて記録します。監査や議会からの照会、担当者の異動時の引き継ぎに使えます。</p>`;
+}
+function vDocs(){
+  if(!decision){ go(3); return; }
+  view.innerHTML=`
+  <h1>説明の書類をつくる</h1>
+  ${pain("選定理由書、選ばれなかった事業者への通知、ホームページでの公表。同じ内容を何度も書き直している。問い合わせや監査にも備えておきたい。","確定点と選定にもとづいて、説明に必要な書類をまとめて下書きします。判断の経緯はログとして残り、異動後も引き継げます。")}
+  <div class="tabs" role="tablist">
+    <button class="tab" data-t="reason">選定理由書</button>
+    <button class="tab" data-t="notice">結果通知（${D.BIDDERS.length-1}通）</button>
+    <button class="tab" data-t="public">公表用の評価結果</button>
+    <button class="tab" data-t="log">判断ログ</button>
+  </div>
+  <div id="dbody"></div>
+  <div class="g4"><div class="who4"><span class="g4mk">G4</span>説明の前に、一度声に出して練習しませんか</div>
+    <div class="peeps"><button class="peep" data-practice="giin">🏛 議会で答弁する練習</button><button class="peep" data-practice="vendor">📞 選ばれなかった事業者への説明の練習</button></div></div>
+  <div class="actions"><button class="btn sub" id="copy">この書類をコピー</button><button class="btn" id="seal" ${sealed?"disabled":""}>この内容で決裁に回す</button><span class="note" id="copied" aria-live="polite"></span></div>
+  <div id="result"></div>`;
+  const body=view.querySelector("#dbody");
+  const draw=()=>{
+    view.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.t===dTab));
+    body.innerHTML= dTab==="reason"?docReason(decision): dTab==="notice"?docNotice(): dTab==="public"?docPublic(): docLog();
+    const m=body.querySelector("#mask"); if(m) m.addEventListener("change",()=>{maskNames=m.checked;draw();});
+  };
+  view.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{dTab=t.dataset.t;draw();}));
+  draw(); wireTalk(view);
+  view.querySelector("#copy").addEventListener("click",async()=>{
+    const m=document.getElementById("copied");
+    try{ await navigator.clipboard.writeText(body.innerText); m.textContent="コピーしました。"; }
+    catch(e){ m.textContent="この環境ではコピーできません。書類を選択してコピーしてください。"; }
+  });
+  view.querySelector("#seal").addEventListener("click",()=>{ sealed=true; log("職員","書類を確認し、決裁に回付"); vDocs(); });
+  if(sealed) showResult();
+}
+function showResult(){
+  document.getElementById("result").innerHTML=`<div class="final">
+    <div class="stamp ${reduce?"":"enter"}" aria-label="決裁に回しました">決裁<br>回付済</div>
+    <div class="card" style="padding-right:140px"><h3>決裁に回しました</h3>
+      <p style="margin:0;font-size:15px">選定：${decision}社　${esc(bName(decision))}<br><span class="note">選定理由書・結果通知・公表用の評価結果・判断ログがそろっています。</span></p></div></div>
+  <h2>この流れで変わること</h2>
+  <div class="effect">
+    <div><b>読み比べが速い</b>評価項目ごとに各社の記載が並び、必須要件の漏れも先にわかる</div>
+    <div><b>同じ基準で見られる</b>担当者が代わっても、同じ項目と多角的な視点で比べられる</div>
+    <div><b>書き直しが減る</b>理由書・通知・公表資料を一度にそろえられる</div>
+    <div><b>経緯が残る</b>AIの参考点と職員の判断が分けて記録され、異動後も追える</div>
+  </div>
+  <div class="actions"><button class="btn sub" id="again">担当案件の一覧へ戻る</button></div>`;
+  document.getElementById("again").addEventListener("click",()=>{ D=clone(SAMPLE); D.mode="sample"; resetFlow(); go(-1); });
+}
+
+
+/* ================= 資料の読み込み（PDF・Word・Excel） ================= */
+const LIBS={
+  pdf:["https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"],
+  pdfAlt:["https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js","https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"],
+  docx:["https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"],
+  docxAlt:["https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"],
+  xlsx:["https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"],
+  pptx:["https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"],
+  pptxAlt:["https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"],
+  xlsxAlt:["https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"]
+};
+const loaded={};
+function loadScript(url){ if(loaded[url]) return loaded[url]; loaded[url]=new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src=url; sc.onload=res; sc.onerror=()=>{delete loaded[url]; rej(new Error("load"));}; document.head.appendChild(sc); }); return loaded[url]; }
+async function loadLib(k){ try{ for(const u of LIBS[k]) await loadScript(u); }catch(e){ for(const u of LIBS[k+"Alt"]) await loadScript(u); } }
+const ACCEPT=".pdf,.docx,.pptx,.xlsx,.xls,.csv,.txt,.md";
+async function extractFile(file){
+  const ext=(file.name.split(".").pop()||"").toLowerCase();
+  if(file.size>20*1024*1024) throw new Error("20MBを超えるファイルは読み込めません");
+  if(ext==="pdf"){
+    await loadLib("pdf"); const lib=window.pdfjsLib;
+    const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+    let out=[]; for(let i=1;i<=doc.numPages;i++){ const pg=await doc.getPage(i); const tc=await pg.getTextContent(); out.push(`［p.${i}］`+tc.items.map(t=>t.str+(t.hasEOL?" ":"")).join("").replace(/\s+/g," ").trim()); }
+    const text=out.join("\n"); const body=text.replace(/［p\.\d+］/g,"").trim();
+    if(body.length<20) throw new Error("文字を読み取れませんでした（画像だけのPDFの可能性があります）");
+    return {kind:"PDF",pages:doc.numPages,text};
+  }
+  if(ext==="docx"){ await loadLib("docx"); const r=await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()}); return {kind:"Word",text:r.value.trim()}; }
+  if(ext==="xlsx"||ext==="xls"||ext==="csv"){
+    await loadLib("xlsx"); const wb=window.XLSX.read(new Uint8Array(await file.arrayBuffer()),{type:"array"});
+    const text=wb.SheetNames.map(n=>`【${n}】\n`+window.XLSX.utils.sheet_to_csv(wb.Sheets[n],{blankrows:false})).join("\n");
+    return {kind:ext==="csv"?"CSV":"Excel",sheets:wb.SheetNames.length,text:text.trim()};
+  }
+  if(ext==="pptx"){
+    await loadLib("pptx"); const zip=await window.JSZip.loadAsync(await file.arrayBuffer());
+    const names=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>(+a.match(/(\d+)\.xml$/)[1])-(+b.match(/(\d+)\.xml$/)[1]));
+    const dec=t=>t.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");
+    const out=[];
+    for(let i=0;i<names.length;i++){ const xml=await zip.file(names[i]).async("string");
+      const paras=xml.split(/<\/a:p>/).map(pp=>(pp.match(/<a:t>([\s\S]*?)<\/a:t>/g)||[]).map(t=>dec(t.replace(/<\/?a:t>/g,""))).join("")).filter(x=>x.trim());
+      out.push(`［スライド${i+1}］`+paras.join(" ")); }
+    const text=out.join("\n"); if(text.replace(/［スライド\d+］/g,"").trim().length<20) throw new Error("文字を読み取れませんでした");
+    return {kind:"PowerPoint",pages:names.length,text};
+  }
+  if(ext==="ppt") throw new Error("古い形式（.ppt）は読めません。.pptxかPDFで保存し直してください");
+  if(ext==="txt"||ext==="md") return {kind:"テキスト",text:(await file.text()).trim()};
+  if(ext==="doc") throw new Error("古い形式（.doc）は読めません。.docxかPDFで保存し直してください");
+  throw new Error("この形式には対応していません");
+}
+let UP=null; // {case:[],hist:[],bid:{key:[]}}
+let bidKey=0;
+function dropHTML(zone,label,hint){
+  return `<div class="drop" data-zone="${zone}"><div class="dh">${label}<label class="pickbtn">ファイルを選ぶ<input type="file" multiple accept="${ACCEPT}"></label><span class="note">${hint}</span></div><div class="chips"></div></div>`;
+}
+function filesOf(zone){ if(zone==="case") return UP.case; if(zone==="hist") return UP.hist; return UP.bid[zone.slice(4)]||(UP.bid[zone.slice(4)]=[]); }
+function drawChips(el){
+  const list=filesOf(el.dataset.zone);
+  el.querySelector(".chips").innerHTML=list.map((f,i)=>`<span class="chip ${f.error?"err":""}" title="${esc(f.error||"")}"><span class="fn">${esc(f.name)}</span>${f.loading?'<span class="pill">読込中…</span>':f.error?'<span class="pill ng">読めません</span>':`<span class="pill ok">${esc(f.kind)}${f.pages?` ${f.pages}${f.kind==="PowerPoint"?"枚":"ページ"}`:f.sheets?` ${f.sheets}シート`:""}・${f.text.length.toLocaleString()}字</span>`}<button type="button" class="x" data-rm="${i}" aria-label="${esc(f.name)}を外す">×</button></span>`).join("");
+  el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ list.splice(+b.dataset.rm,1); drawChips(el); updateMeter(); });
+  const bad=list.find(f=>f.error); const n=el.querySelector(".dh .note");
+  if(bad&&n) n.textContent=`${bad.name}：${bad.error}`;
+}
+async function addFiles(el,files){
+  const list=filesOf(el.dataset.zone);
+  const items=[...files].map(f=>({name:f.name,loading:true,file:f}));
+  list.push(...items); drawChips(el);
+  for(const it of items){
+    try{ Object.assign(it,await extractFile(it.file)); }
+    catch(e){ it.error=(e&&e.message&&e.message!=="load")?e.message:"読み込みに失敗しました（通信環境をご確認ください）"; }
+    it.loading=false; delete it.file; drawChips(el); updateMeter();
+  }
+}
+function wireDrop(el){
+  const inp=el.querySelector("input[type=file]");
+  inp.addEventListener("change",()=>{ if(inp.files.length) addFiles(el,inp.files); inp.value=""; });
+  el.addEventListener("dragover",e=>{e.preventDefault(); el.classList.add("over");});
+  el.addEventListener("dragleave",()=>el.classList.remove("over"));
+  el.addEventListener("drop",e=>{e.preventDefault(); el.classList.remove("over"); if(e.dataTransfer.files.length) addFiles(el,e.dataTransfer.files);});
+  drawChips(el);
+}
+const okFiles=list=>(list||[]).filter(f=>!f.error&&!f.loading&&f.text);
+function capText(list,cap){
+  let out="", left=cap;
+  for(const f of okFiles(list)){ if(left<=200) { out+=`\n（${f.name} は分量の上限により省略）`; continue; } const t=f.text.length>left?f.text.slice(0,left)+"\n（以下、分量の上限により省略）":f.text; out+=`\n〈${f.name}〉\n${t}\n`; left-=t.length; }
+  return out.trim();
+}
+function caps(nb){ return {case:14000,hist:5000,bid:Math.floor(42000/Math.max(1,nb))}; }
+function updateMeter(){
+  const m=document.getElementById("meter"); if(!m||!UP) return;
+  const all=[...okFiles(UP.case),...okFiles(UP.hist),...Object.values(UP.bid).flatMap(okFiles)];
+  const chars=all.reduce((a,f)=>a+f.text.length,0);
+  const nb=document.querySelectorAll(".bf").length, c=caps(nb);
+  const over=okFiles(UP.case).reduce((a,f)=>a+f.text.length,0)>c.case || Object.values(UP.bid).some(l=>okFiles(l).reduce((a,f)=>a+f.text.length,0)>c.bid);
+  m.textContent= all.length ? `読み込んだ資料：${all.length}件・${chars.toLocaleString()}字${over?"（長い資料は、AIに渡すときに冒頭から一定量までに絞ります）":""}` : "";
+  const af=document.getElementById("autofill"); if(af) af.disabled=!sampleFn||!all.length;
+}
+async function autofill(){
+  const btn=document.getElementById("autofill"), st=document.getElementById("afst"), f=document.getElementById("f");
+  const fs=[...document.querySelectorAll(".bf")]; const c=caps(fs.length);
+  const src=`# 案件の資料\n${capText(UP.case,c.case)||"なし"}\n\n# 過去の発注実績の資料\n${capText(UP.hist,c.hist)||"なし"}\n\n`+fs.map((el,i)=>`# 応募者${String.fromCharCode(65+i)}の資料\n${capText(UP.bid[el.dataset.key],c.bid)||"なし"}`).join("\n\n");
+  const prompt=`自治体の入札・プロポーザルの資料から、入力欄に入れる情報を抜き出してください。資料に書かれていないことは空文字や空配列にし、推測で作らないでください。
+
+${src}
+
+# 出力（JSONのみ）
+{"title":"件名","method":"方式（例：公募型プロポーザル）","budget":上限額を千円単位の数値（不明なら0）,"committee":"評価委員会・審査の日付","purpose":"目的・概要を2文以内","reqs":["仕様書の必須要件を1件ずつ、30字以内（最大10件）"],"crit":[{"label":"評価項目名","max":配点}],"pmax":価格点の配点（不明なら0）,"history":["過去の発注実績を1件ずつ"],"bidders":[{"name":"事業者名","place":"所在地","price":見積額を千円単位の数値（不明なら0）,"pts":["提案の要点を1件ずつ、40字以内（5〜8件）"]}]}
+bidders は応募者A、B、…の順に${fs.length}件。`;
+  btn.disabled=true; st.textContent="資料を読んで入力欄を埋めています（30秒〜1分）…";
+  try{
+    const o=await sampleFn.json(prompt,{modelTier:"default",cache:false});
+    const set=(n,v)=>{ if(v!==undefined&&v!==null&&v!==""&&!(Array.isArray(v)&&!v.length)&&v!==0) f.elements[n].value=Array.isArray(v)?v.join("\n"):v; };
+    set("title",o.title); set("method",o.method); set("budget",Number(o.budget)||0); set("committee",o.committee); set("purpose",o.purpose);
+    set("reqs",o.reqs); if(Array.isArray(o.crit)&&o.crit.length) f.elements.crit.value=o.crit.filter(x=>x&&x.label).map(x=>`${x.label}:${Number(x.max)||0}`).join("\n");
+    set("pmax",Number(o.pmax)||0); if(Array.isArray(o.history)&&o.history.length){ const cur=f.elements.history.value.trim(); f.elements.history.value=o.history.join("\n"); }
+    (o.bidders||[]).forEach((b,i)=>{ const el=fs[i]; if(!el||!b) return; const q=n=>el.querySelector(`[name=${n}]`);
+      if(b.name) q("bn").value=b.name; if(b.place) q("bp").value=b.place; if(Number(b.price)>0) q("bv").value=Math.round(Number(b.price)); if(Array.isArray(b.pts)&&b.pts.length) q("bt").value=b.pts.join("\n"); });
+    st.textContent="入力欄を埋めました。内容を確認して、違うところは直してください。";
+  }catch(e){ st.textContent=errMsg(e); }
+  btn.disabled=false; updateMeter();
+}
+
+/* ================= 新しい案件（AI実行） ================= */
+function refreshLiveNote(){
+  const n=document.getElementById("liveNote"); if(n) n.textContent = sampleFn ? "AIで実行する場合、初回に実行の許可を求められます。提案の整理と寄り合いで、それぞれ1〜2分ほどかかります。" : "AIでの実行は、claude.ai上でこのページを開いたときに使えます。ここではサンプル案件で流れをご覧いただけます。";
+  const b=document.getElementById("runLive"); if(b) b.disabled=!sampleFn;
+}
+function vForm(base){
+  step=-1; renderSteps();
+  const src=base||SAMPLE;
+  if(!UP) UP={case:[],hist:[],bid:{}};
+  const bRow=(b,i)=>{ const k=String(bidKey++); UP.bid[k]=UP.bid[k]||[]; return `<fieldset class="bf" data-key="${k}"><legend>応募者 ${String.fromCharCode(65+i)}</legend>
+    ${dropHTML("bid:"+k,"提案書・見積書","PDF・Word・PowerPoint・Excel")}
+    <div class="f2"><label>名称<input name="bn" value="${esc(b.name)}"></label><label>所在地<input name="bp" value="${esc(b.place)}"></label>
+      <label>見積（千円）<input name="bv" type="number" min="1" inputmode="numeric" value="${b.price||""}"></label></div>
+    <label>提案の要点（1行に1つ。資料をアップロードした場合は空でも構いません）<textarea name="bt" rows="5">${esc((b.pts||[]).join("\n"))}</textarea></label>
+    ${i>=2?'<button type="button" class="link rm">この応募者を外す</button>':""}</fieldset>`; };
+  view.innerHTML=`
+  <a href="#" class="back" id="home">担当案件の一覧へ</a>
+  <h1>新しい案件で試す</h1>
+  <p class="lead">入っているのはサンプル案件の内容です。実際の案件に書き換えて実行してください。</p>
+  <div class="notice">非公開の情報や個人情報は入力しないでください。デモでは、公開済みの公告や架空の内容で試すことをおすすめします。</div>
+  <form id="f" class="card form" novalidate>
+    <div class="autofill"><p><b>資料をアップロードすると、AIが入力欄を埋めます。</b><br><span class="note">公告・仕様書、過去の発注実績、各社の提案書・見積書を入れてから押してください。PDF・Word（.docx）・PowerPoint（.pptx）・Excel・CSVに対応しています。</span></p>
+      <button type="button" class="btn" id="autofill" disabled>資料から入力欄を埋める</button>
+      <button type="button" class="link" id="clearAll">サンプルの入力を消す</button>
+      <div style="flex-basis:100%"><span class="note" id="afst" aria-live="polite"></span><div class="meter" id="meter"></div></div></div>
+    <div><b style="font-size:14px">素材セットで試す</b><span class="note">（デモ用に用意した架空の案件資料を、アップロードした状態にします）</span>
+      <div class="presets" style="margin-top:6px">${PRESETS.map(x=>`<button type="button" class="preset" data-preset="${x.key}"><b>${esc(x.title)}</b>${x.key==="iju"?"Web構築・公募型プロポーザル":"建設・総合評価落札方式"}／資料${x.case.length+x.hist.length+x.bidders.reduce((a,b)=>a+b.length,0)}点</button>`).join("")}</div></div>
+    ${dropHTML("case","案件の資料","公告・仕様書・募集要項・評価基準など")}
+    <label>件名<input name="title" value="${esc(src.CASE.title)}"></label>
+    <div class="f2"><label>方式<input name="method" value="${esc(src.CASE.method)}"></label>
+      <label>上限額（千円・税込）<input name="budget" type="number" min="0" inputmode="numeric" value="${src.CASE.budget||""}"></label>
+      <label>評価委員会の日付<input name="committee" value="${esc(src.CASE.committee||"")}"></label></div>
+    <label>目的・概要<textarea name="purpose" rows="3">${esc(src.CASE.purpose)}</textarea></label>
+    <div class="f2"><label>仕様書の必須要件（1行に1つ）<textarea name="reqs" rows="6">${esc(src.REQS.join("\n"))}</textarea></label>
+      <label>評価項目（1行に「項目名:配点」）<textarea name="crit" rows="6">${esc(src.CRIT.map(c=>c.label+":"+c.max).join("\n"))}</textarea></label></div>
+    <label style="max-width:260px">価格点の配点<input name="pmax" type="number" min="0" inputmode="numeric" value="${src.PRICE_MAX}"></label>
+    <div class="f2"><label>過去の発注実績（1行に1件）<textarea name="history" rows="3">${esc(src.CASE.history||"")}</textarea></label>
+      <label>現場の声（1行に1件）<textarea name="voices" rows="3">${esc(src.CASE.voices||"")}</textarea></label></div>
+    ${dropHTML("hist","過去の発注実績の資料","発注一覧のExcelや過去の契約資料など（任意）")}
+    <div id="bids">${src.BIDDERS.map(bRow).join("")}</div>
+    <button type="button" class="btn sub" id="addB" style="justify-self:start">応募者を追加</button>
+    <p class="err" id="err" role="alert"></p>
+    <div class="actions" style="margin-top:0"><button type="submit" class="btn" id="runLive">この案件で始める</button></div>
+    <p class="note" id="liveNote" style="margin:0"></p>
+  </form>`;
+  view.querySelector("#home").addEventListener("click",e=>{e.preventDefault();go(-1);});
+  const bids=view.querySelector("#bids");
+  const renum=()=>bids.querySelectorAll(".bf").forEach((f,i)=>{f.querySelector("legend").textContent="応募者 "+String.fromCharCode(65+i);});
+  const wire=()=>bids.querySelectorAll(".rm").forEach(b=>b.onclick=()=>{const fs=b.closest(".bf"); delete UP.bid[fs.dataset.key]; fs.remove();renum();updateMeter();});
+  wire();
+  view.querySelectorAll(".drop").forEach(wireDrop);
+  view.querySelector("#addB").addEventListener("click",()=>{ const n=bids.querySelectorAll(".bf").length; if(n>=5) return; bids.insertAdjacentHTML("beforeend",bRow({name:"",place:"",price:"",pts:[]},n)); wire(); renum(); wireDrop(bids.lastElementChild.querySelector(".drop")); });
+  view.querySelector("#autofill").addEventListener("click",autofill);
+  view.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>loadPreset(b.dataset.preset)));
+  view.querySelector("#clearAll").addEventListener("click",()=>{ const f=view.querySelector("#f"); ["title","method","budget","committee","purpose","reqs","crit","history","voices"].forEach(n=>f.elements[n].value=""); f.elements.pmax.value=""; bids.querySelectorAll(".bf").forEach(fs=>fs.querySelectorAll("input:not([type=file]),textarea").forEach(x=>x.value="")); });
+  view.querySelector("#f").addEventListener("submit",e=>{ e.preventDefault(); const d=readForm(); if(!d) return; if(!sampleFn){refreshLiveNote();return;} D=d; resetFlow(); { const nd=(D.CASE.docs||[]).length+(D.CASE.histDocs||[]).length+D.BIDDERS.reduce((a,b)=>a+(b.docs||[]).length,0); log("職員",`新しい案件を登録し、材料を読み込み${nd?`（資料${nd}件）`:""}`); } go(0); });
+  refreshLiveNote(); updateMeter();
+}
+
+function loadPreset(key){
+  const P=PRESETS.find(x=>x.key===key); if(!P) return;
+  UP={case:[],hist:[],bid:{}};
+  const blank={CASE:{title:"",method:"",budget:"",committee:"",purpose:"",history:"",voices:""},CRIT:[],PRICE_MAX:"",REQS:[],BIDDERS:P.bidders.map(()=>({name:"",place:"",price:"",pts:[]}))};
+  vForm(blank);
+  const cp=l=>l.map(x=>Object.assign({},x));
+  UP.case=cp(P.case); UP.hist=cp(P.hist);
+  document.querySelectorAll(".bf").forEach((fs,i)=>{ UP.bid[fs.dataset.key]=cp(P.bidders[i]||[]); });
+  document.querySelectorAll(".drop").forEach(drawChips); updateMeter();
+  const st=document.getElementById("afst"); const btn=document.getElementById("autofill");
+  if(sampleFn){ st.textContent=`「${P.title}」の資料を読み込みました。続けて、資料から入力欄を埋めます。`; setTimeout(autofill,400); }
+  else { st.textContent=`「${P.title}」の資料を読み込みました。`; btn.classList.add("pulse"); }
+  window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+}
+
+function readForm(){
+  const f=document.getElementById("f"), err=document.getElementById("err"); err.textContent="";
+  const v=n=>f.elements[n].value.trim();
+  const crit=lines(v("crit")).map(l=>{const m=l.match(/^(.+?)[:：]\s*(\d+)\s*点?$/); return m?{label:m[1].trim(),max:+m[2]}:null;});
+  if(!v("title")){err.textContent="件名を入力してください。";return null;}
+  if(!crit.length||crit.some(c=>!c)){err.textContent="評価項目は1行に「項目名:配点」の形で入力してください（例：業務理解度:15）。";return null;}
+  const pick=l=>okFiles(l).map(x=>({name:x.name,kind:x.kind,pages:x.pages||0,sheets:x.sheets||0,text:x.text}));
+  if(document.querySelector(".chip .pill:not(.ok):not(.ng)")){err.textContent="資料を読み込み中です。終わるまでお待ちください。";return null;}
+  const bidders=[...f.querySelectorAll(".bf")].map((fs,i)=>({id:String.fromCharCode(65+i),name:fs.querySelector("[name=bn]").value.trim(),place:fs.querySelector("[name=bp]").value.trim(),price:+fs.querySelector("[name=bv]").value,pts:lines(fs.querySelector("[name=bt]").value),docs:pick(UP.bid[fs.dataset.key])}));
+  if(bidders.length<2){err.textContent="応募者は2者以上入力してください。";return null;}
+  const bad=bidders.find(b=>!b.name||!(b.price>0)); if(bad){err.textContent=`応募者${bad.id}の名称と見積額を入力してください。資料をアップロードした場合は「資料から入力欄を埋める」も使えます。`;return null;}
+  const nop=bidders.find(b=>!b.pts.length&&!b.docs.length); if(nop){err.textContent=`応募者${nop.id}の提案の要点を入力するか、提案書をアップロードしてください。`;return null;}
+  return {CASE:{title:v("title"),method:v("method"),budget:+v("budget")||0,committee:v("committee"),period:"",purpose:v("purpose"),history:v("history"),voices:v("voices"),docs:pick(UP.case),histDocs:pick(UP.hist)},
+    CRIT:crit,PRICE_MAX:+v("pmax")||0,REQS:lines(v("reqs")),BIDDERS:bidders,reqs:null,matrix:null,PERSONAS:[],common:[],conflicts:[],hidden:[],priceCheck:"",rejects:{},reasons:{},conditions:{},mode:"live"};
+}
+function caseText(scale){ scale=scale||1;
+  return `# 案件
+件名：${D.CASE.title}
+方式：${D.CASE.method||"不明"}
+上限額：${D.CASE.budget?D.CASE.budget+"千円（税込）":"不明"}
+目的・概要：${D.CASE.purpose||"記載なし"}
+
+# 仕様書の必須要件
+${D.REQS.map((r,i)=>`${i+1}. ${r}`).join("\n")||"なし"}
+
+# 評価項目
+${D.CRIT.map((c,i)=>`${i+1}. ${c.label}（${c.max}点）`).join("\n")}
+（ほかに見積価格${D.PRICE_MAX}点。価格点はページ側で算定式により計算する）
+
+# 過去の発注実績
+${lines(D.CASE.history).map(x=>"- "+x).join("\n")||"- 入力なし"}
+
+# 現場の声
+${lines(D.CASE.voices).map(x=>"- "+x).join("\n")||"- 入力なし"}
+
+${(D.CASE.docs||[]).length?`# 案件の資料（原文の抜粋）\n${capText(D.CASE.docs,Math.floor(caps(D.BIDDERS.length).case*scale))}\n\n`:""}${(D.CASE.histDocs||[]).length?`# 過去の発注実績の資料（原文の抜粋）\n${capText(D.CASE.histDocs,Math.floor(caps(D.BIDDERS.length).hist*scale))}\n\n`:""}# 応募者
+${D.BIDDERS.map(b=>`${b.id}：${b.name}（${b.place||"所在地不明"}）見積 ${b.price}千円${D.CASE.budget?`（上限額の${Math.round(b.price/D.CASE.budget*100)}%）`:""}\n提案の要点：\n${b.pts.map(p=>"- "+p).join("\n")||"- 入力なし"}${(b.docs||[]).length?`\n提案書・見積書（原文の抜粋。［p.数字］はページ番号、［スライド数字］はスライド番号）：\n${capText(b.docs,Math.floor(caps(D.BIDDERS.length).bid*scale))}`:""}`).join("\n\n")}`;
+}
+function errMsg(e){
+  const c=e&&e.code;
+  return c==="cancelled"?"中止しました。":
+    (c==="not_granted"||c==="sampling_disabled"||c==="capability_disabled")?"このページからAIを使う許可がありません。サンプル案件で流れをご覧ください。":
+    c==="rate_limited"?"利用が混み合っています。少し時間をおいてからもう一度実行してください。":
+    c==="prompt_too_large"?"入力が長すぎます。提案の内容を短くしてからもう一度実行してください。":
+    c==="invalid_json"?"AIの出力を読み取れませんでした。もう一度実行してください。":
+    c==="refused"?"この内容では実行できませんでした。入力内容を見直してください。":"通信が途中で切れました。もう一度実行してください。";
+}
+function failBox(el,msg,retry){
+  el.innerHTML=`<div class="reco"><h3>${esc(msg)}</h3><div class="actions" style="margin-top:10px"><button class="btn" id="retry">もう一度実行する</button><button class="btn sub" id="toSample">サンプル案件で見る</button></div></div>`;
+  el.querySelector("#retry").onclick=retry;
+  el.querySelector("#toSample").onclick=()=>{ D=clone(SAMPLE); D.mode="sample"; resetFlow(); log("職員","案件を開き、評価を開始"); go(0); };
+}
+function runRead(){
+  busy=true; renderSteps();
+  view.innerHTML=`<h1>提案を並べて読む</h1><div class="card"><div class="thinking"><span></span><span></span><span></span> 提案を評価項目ごとに整理し、必須要件を点検しています（1〜2分）</div><button class="btn sub" id="stop">中止する</button></div><div id="fail"></div>`;
+  ctl=new AbortController(); view.querySelector("#stop").onclick=()=>ctl.abort();
+  const ids=D.BIDDERS.map(b=>b.id);
+  const prompt=`あなたは自治体の入札・プロポーザルの事務を支援するAIです。応募者の提案を、仕様書の必須要件と評価項目に照らして整理してください。評価や採点はしないでください。入力に書かれていない事実は作らないでください。
+
+${caseText()}
+
+# 出力（JSONのみ）
+{"reqs":{${ids.map(id=>`"${id}":[{"st":"ok|partial|missing","note":"根拠を40字以内"}]`).join(",")}},"matrix":{${ids.map(id=>`"${id}":[{"t":"評価項目ごとの提案の要点を60字以内","st":"ok|partial|missing","gap":"不足している情報を30字以内（okなら空）"}]`).join(",")}},"questions":{${ids.map(id=>`"${id}":[{"about":"関係する評価項目名か「必須要件N」","q":"プレゼンで審査員が聞く質問文（80字以内）","why":"聞く理由。提案書の記載状況を30字以内"}]`).join(",")}}}
+- note と t には、提案書の原文にページ番号（［p.数字］）やスライド番号（［スライド数字］）がある場合は「（p.12）」「（スライド5）」のように添える。
+- reqs の配列は必須要件の順に${D.REQS.length}件。st は ok（提案に明記）、partial（記載はあるが不十分・あいまい）、missing（記載なし）のいずれか。
+- matrix の配列は評価項目の順に${D.CRIT.length}件。st の意味は reqs と同じ。
+- questions は応募者ごとに2〜5件。提案書の提出後は事業者に問い合わせできないため、要確認・記載なしの点を、プレゼン・ヒアリングで審査員が聞く質問の形にする。責める言い方にせず、具体的な方法や根拠を尋ねる。`;
+  sampleFn.json(prompt,{modelTier:"default",cache:false,signal:ctl.signal}).then(o=>{
+    busy=false;
+    D.reqs={}; D.matrix={}; D.mxst={}; D.mxgap={}; let qs={}, anyQ=false; QSEL=null;
+    D.BIDDERS.forEach(b=>{
+      const r=(o&&o.reqs&&Array.isArray(o.reqs[b.id]))?o.reqs[b.id]:[];
+      D.reqs[b.id]=D.REQS.map((q,i)=>{const x=r[i]||{}; const st=["ok","partial","missing"].includes(x.st)?x.st:"partial"; return [st,String(x.note||"判定できませんでした")];});
+      const m=(o&&o.matrix&&Array.isArray(o.matrix[b.id]))?o.matrix[b.id]:[];
+      D.matrix[b.id]=D.CRIT.map((c,i)=>{ const x=m[i]; return typeof x==="string"?x:String((x&&x.t)||"—"); });
+      D.mxst[b.id]=D.CRIT.map((c,i)=>{ const x=m[i]; return x&&typeof x==="object"&&["ok","partial","missing"].includes(x.st)?x.st:""; });
+      D.mxgap[b.id]=D.CRIT.map((c,i)=>{ const x=m[i]; return x&&typeof x==="object"?String(x.gap||""):""; });
+      const qa=(o&&o.questions&&Array.isArray(o.questions[b.id]))?o.questions[b.id]:[];
+      qs[b.id]=qa.filter(x=>x&&x.q).map(x=>({about:String(x.about||""),q:String(x.q),why:String(x.why||"")}));
+      if(qs[b.id].length) anyQ=true;
+    });
+    D.questions=anyQ?qs:null;
+    renderSteps(); vRead();
+  }).catch(e=>{ busy=false; renderSteps(); const s=view.querySelector("#stop"); if(s) s.remove(); failBox(view.querySelector("#fail"),errMsg(e),()=>vRead()); });
+}
+function runYoriai(){
+  busy=true; renderSteps(); yoriFrame(true);
+  const feed=document.getElementById("feed");
+  feed.innerHTML=`<div class="thinking"><span></span><span></span><span></span> 評価者をそろえています（1〜2分）</div>`;
+  document.getElementById("yact").innerHTML=`<button class="btn sub" id="stop">中止する</button>`;
+  ctl=new AbortController(); document.getElementById("stop").onclick=()=>ctl.abort();
+  { const g=document.getElementById("seat-0"); if(g) g.classList.add("speaking"); }
+  const ids=D.BIDDERS.map(b=>b.id); const ex={}; ids.forEach(id=>ex[id]=D.CRIT.map(()=>0));
+  const reqSummary=D.BIDDERS.map(b=>`${b.id}：`+D.REQS.map((q,i)=>`${q}＝${({ok:"記載あり",partial:"要確認",missing:"記載なし"})[D.reqs[b.id][i][0]]}`).join("／")).join("\n");
+  const prompt=`あなたは自治体の入札・プロポーザル評価を支援する「G4+YORI-AI」の寄り合いです。立場の異なる専門家5名が、応募者の提案を評価項目に沿って検討し、項目ごとに「参考点」をつけ、理由を述べます。参考点は職員が確定点をつけるための材料であり、確定点をつけて事業者を選ぶのは職員です。
+
+${caseText()}
+
+# 必須要件の点検結果
+${reqSummary}
+
+# 評価者のつくり方
+${fixedOpts().length?`- この自治体が毎回入れる視点（固定メンバー）：${fixedOpts().map(o=>`${o.label}（${o.desc}）`).join("、")}。この視点を持つ評価者を必ず含め、その評価者には "fixed":true を付ける（ほかは false）。固定メンバーは先に書く。\n`:""}- ちょうど${NP()}名。この案件に合わせた具体的な立場にする（「経営コンサルタント」「中小企業診断士」のような定番は避ける）。少なくとも1名は公正性・説明責任（議会・住民・監査）の視点、1名はサービスを使う側・現場の視点、1名は技術や業務実務の視点を持つ。
+- 苗字は次から重複なく選ぶ：岸本、片山、浜田、西村、島田、黒川、桐生、榊原、五十嵐、安達、栗原、塩田、白石、関根、谷口、土屋、永井、野口、細川、堀田、柳田、結城、若林、及川、奥村、倉田、瀬戸、滝沢、早川、広瀬。名前は年代に合ったものにする。
+- 年齢は20〜30代、40〜50代、60代以上を必ず含める。リスク許容度（1〜10）は慎重派（1〜3）と積極派（7〜10）を必ず含める。信頼度は6.0〜9.3で散らす。
+- 思考スタイルは次から重複なく：論理分析型、直感洞察型、システム思考型、創造発想型、リスク慎重型、革新推進型、共感重視型、歴史的視点型、倫理重視型、実践重視型、長期視点型。
+- 推す事業者（pick）を全員一致にしない。結論・根拠・切り口がそれぞれ異なること。
+- 発言（text）は150〜250字の一人称。提案の内容、必須要件の点検結果、過去の実績、現場の声に具体的に触れる。語り出しの型は5名とも変える。入力にない事実や数字を作らない。
+- 参考点は各項目の配点以下の整数。
+- 性別は男女が偏らないようにする。values はその人が評価で大事にしていること2件、bias はその人が陥りやすい見方を一文で。
+
+# 出力形式（厳守）
+1行に1つのJSONオブジェクトだけを書く。前置き、説明文、コードフェンスは書かない。評価者${NP()}行のあと、まとめを1行。
+評価者：{"type":"persona","name":"岸本 澄江","age":64,"gender":"女性","values":["大事にしていること（2件）"],"bias":"陥りやすい見方を一文","role":"元県庁財政課長／入札監視委員 12年","style":"歴史的視点型","risk":2,"conf":8.4,"pick":"${ids[0]}","fixed":false,"text":"発言","concl":"一文の結論","s":${JSON.stringify(ex)}}
+（s は応募者ごとに評価項目の順で${D.CRIT.length}個の参考点。${ids.join("、")}のすべてを含める）
+まとめ：{"type":"summary","common":["共通の見方（3件）"],"conflicts":["意見が分かれた軸（1〜2件）"],"hidden":["見落としやすい論点（3件）"],"priceCheck":"上限額と過去の発注実績に照らした見積価格の妥当性を2〜3文","rejects":{${ids.map(id=>`"${id}":"選ばない場合の見送り理由。〜た。で終わる一文"`).join(",")}},"reasons":{${ids.map(id=>`"${id}":"選ぶ場合の選定理由。〜ため。で終わる一文"`).join(",")}},"conditions":{${ids.map(id=>`"${id}":["選ぶ場合に契約や仕様でつける条件（2〜3件）"]`).join(",")}},"aggregate":{"method":"コンセンサス型など集約の方法","integrated":"統合見解を2〜3文","strategy":{"short":"短期（契約前）にすること","mid":"中期（構築・履行中）にすること","long":"長期（運用・次年度）にすること"},"risks":[["リスク","高|中|低","大|中|小","対策"]],"alt":"代わりの筋道を一文"}}`;
+  let pending=""; const token=++seq; skipAll=false; let chain=Promise.resolve();
+  const handle=line=>{
+    const t=line.trim(); if(!t||t[0]!=="{") return; let o; try{o=JSON.parse(t);}catch(e){return;}
+    if(o.type==="persona"&&D.PERSONAS.length<NP()){ const p=normP(o); if(p){ const i=D.PERSONAS.length; D.PERSONAS.push(p);
+      chain=chain.then(async()=>{ if(token!==seq) return; const th=feed.querySelector(".thinking"); if(th) th.remove();
+        await present(i,token); heard=i+1; const pr=document.getElementById("prog"); if(pr) pr.textContent= i+1<NP()?`${i+1} / ${NP()} 名が発言しました`:"論点と見送り理由をまとめています";
+        queueDetail(i,token); if(i+1<NP()){ const g=document.getElementById("seat-"+(i+1)); if(g) g.classList.add("speaking"); } }); } }
+    else if(o.type==="summary") applySum(o);
+  };
+  sampleFn(prompt,{modelTier:"default",cache:false,signal:ctl.signal,onText:({delta})=>{ const ls=(pending+delta).split("\n"); pending=ls.pop(); ls.forEach(handle); }}).then(async()=>{
+    if(pending.trim()) handle(pending); await chain; if(token!==seq) return; busy=false; renderSteps();
+    if(D.PERSONAS.length<3){ const n=D.PERSONAS.length; D.PERSONAS=[]; heard=0; failBox(document.getElementById("feed"),"評価者の発言を十分に受け取れませんでした（"+n+"名）。もう一度実行してください。",()=>vYoriai()); return; }
+    fillSum(); heard=D.PERSONAS.length;
+    if(D.PERSONAS.length!==NP()){ const w=document.querySelector(".round-wrap svg.round"); w.outerHTML=seatSVG(D.PERSONAS.length,true); D.PERSONAS.forEach((p,i)=>markSeat(i,p)); }
+    updateProg(); yDone();
+  }).catch(e=>{ seq++; busy=false; renderSteps(); D.PERSONAS=[]; heard=0; failBox(document.getElementById("feed"),errMsg(e),()=>vYoriai()); document.getElementById("yact").innerHTML=""; });
+}
+
+/* ---- 詳しい見解（評価者ごとに生成） ---- */
+let dRunning=0; const dQueue=[];
+function queueDetail(i,token){ dQueue.push([i,token]); pumpDetail(); }
+function pumpDetail(){
+  while(dRunning<2 && dQueue.length){
+    const [i,token]=dQueue.shift(); if(token!==seq && !D.PERSONAS[i]) continue; dRunning++;
+    fetchDetail(i).finally(()=>{ dRunning--; pumpDetail(); });
+  }
+}
+async function fetchDetail(i){
+  const p=D.PERSONAS[i]; if(!p||p.detail) return;
+  const L=ymode==="detail"?{b:"500〜600字",c:"400〜500字",d:"250〜350字"}:{b:"250〜300字",c:"200〜250字",d:"120〜180字"};
+  const others=D.PERSONAS.filter(x=>x!==p).map(x=>`- ${x.name}（${x.role}）：${x.concl}`).join("\n");
+  const prompt=`あなたは自治体の入札評価の寄り合い（G4+YORI-AI）に参加している評価者「${p.name}」です。すでに述べた要旨と結論を踏まえ、詳しい見解を書いてください。
+
+# あなたの設定
+${p.age}歳・${p.gender||""}／${p.role}／思考スタイル：${p.style}／大事にしていること：${(p.values||[]).join("、")}／陥りやすい見方：${p.bias}／リスク許容度${p.risk}／推す事業者：${p.pick}社
+# あなたの要旨
+${p.text}
+# あなたの結論
+${p.concl}
+# あなたの参考点
+${D.BIDDERS.map(b=>`${b.id}社：`+D.CRIT.map((c,k)=>`${c.label}${p.s[b.id][k]}/${c.max}`).join("、")).join("\n")}
+# ほかの評価者の結論
+${others||"なし"}
+
+${caseText(0.35)}
+
+# 書き方
+- 一人称で、その人らしい語り口で書く。入力にない事実や数字を作らない。提案の具体的な記載に触れる。
+- 自分の見方の偏りにも触れる（concern の中で）。
+# 出力（JSONのみ）
+{"basis":"評価の根拠（${L.b}）","concern":"懸念とリスク（${L.c}）","condition":"その事業者を選ぶなら付ける条件（${L.d}）","question":"ほかの評価者一人を名指しして問いかける一文"}`;
+  try{
+    const o=await sampleFn.json(prompt,{modelTier:"default",cache:false});
+    p.detail={basis:String(o.basis||""),concern:String(o.concern||""),condition:String(o.condition||""),question:String(o.question||"")};
+  }catch(e){ p.detailErr=true; }
+  const card=document.querySelector(`.voice[data-i="${i}"] .detail`); if(card) card.innerHTML=detailHTML(p);
+}
+
+function normP(o){
+  if(!o.name||!o.s) return null; const s={};
+  D.BIDDERS.forEach(b=>{ const a=Array.isArray(o.s[b.id])?o.s[b.id]:[]; s[b.id]=D.CRIT.map((c,i)=>{const v=Math.round(Number(a[i])); return isFinite(v)?Math.max(0,Math.min(c.max,v)):Math.round(c.max/2);}); });
+  return {name:String(o.name),age:Number(o.age)||0,gender:/女/.test(String(o.gender||""))?"女性":/男/.test(String(o.gender||""))?"男性":"",values:Array.isArray(o.values)?o.values.map(String).slice(0,3):[],bias:String(o.bias||""),role:String(o.role||""),style:String(o.style||""),risk:Math.max(1,Math.min(10,Math.round(Number(o.risk)||5))),conf:Math.max(0,Math.min(10,Number(o.conf)||7)),pick:D.BIDDERS.some(b=>b.id===o.pick)?o.pick:D.BIDDERS[0].id,fixed:o.fixed===true,text:String(o.text||""),concl:String(o.concl||""),s};
+}
+function applySum(o){
+  const arr=x=>Array.isArray(x)?x.map(String).filter(Boolean):[];
+  if(o.aggregate&&typeof o.aggregate==="object"){ const a=o.aggregate; D.aggregate={method:String(a.method||"コンセンサス型"),integrated:String(a.integrated||""),strategy:a.strategy&&typeof a.strategy==="object"?{short:String(a.strategy.short||""),mid:String(a.strategy.mid||""),long:String(a.strategy.long||"")}:{},risks:Array.isArray(a.risks)?a.risks.filter(Array.isArray).map(r=>[0,1,2,3].map(k=>String(r[k]||""))):[],alt:String(a.alt||"")}; }
+  D.common=arr(o.common); D.conflicts=arr(o.conflicts); D.hidden=arr(o.hidden); D.priceCheck=String(o.priceCheck||"");
+  D.BIDDERS.forEach(b=>{ D.reasons[b.id]=String((o.reasons||{})[b.id]||""); D.rejects[b.id]=String((o.rejects||{})[b.id]||""); D.conditions[b.id]=arr((o.conditions||{})[b.id]); });
+}
+function fillSum(){
+  if(!D.common.length) D.common=["各評価者の参考点は表をご確認ください。"];
+  if(!D.priceCheck) D.priceCheck="見積価格の妥当性は、上限額と過去の発注実績に照らして職員が確認してください。";
+  D.BIDDERS.forEach(b=>{ if(!D.reasons[b.id]) D.reasons[b.id]="評価項目に照らして総合的に最も優れると判断したため。"; if(!D.rejects[b.id]) D.rejects[b.id]="確定点が選定した事業者を下回った。"; if(!D.conditions[b.id]) D.conditions[b.id]=[]; });
+}
+
+
+/* ================= 1on1 ================= */
+let OO=null;
+function wireTalk(root){
+  root.querySelectorAll("[data-talk]").forEach(b=>{ if(b.dataset.w) return; b.dataset.w="1"; b.addEventListener("click",()=>open1on1("C",+b.dataset.talk)); });
+  root.querySelectorAll("[data-practice]").forEach(b=>{ if(b.dataset.w) return; b.dataset.w="1"; b.addEventListener("click",()=>open1on1(b.dataset.practice)); });
+}
+function caseBrief(){
+  const R=rank(); const sel=decision||R[0].id;
+  return `# 案件\n${D.CASE.title}（${D.CASE.method||""}、上限額${D.CASE.budget||"不明"}千円）\n# 応募者\n${D.BIDDERS.map(b=>`${b.id}社 ${b.name}（${b.place||""}）見積${b.price}千円：${b.pts.slice(0,5).join("／")}`).join("\n")}\n# 寄り合いの参考点の合計\n${R.map(r=>`${r.id}社 ${r.t.toFixed(1)}点`).join("、")}（推奨：${R[0].id}社）\n${decision?`# 職員の選定\n${decision}社を選定（確定点：${finalRank().map(r=>`${r.id}社${r.t.toFixed(1)}`).join("、")}）\n選定理由：${D.reasons[decision]||""}\n`:`# 選定\nまだ職員は選定していない。仮に${sel}社を選ぶ前提で話す。\n`}`;
+}
+function partner(kind){
+  const R=rank(); const sel=decision||R[0].id; const lost=(decision?finalRank():R).find(r=>r.id!==sel).id;
+  if(kind==="giin") return {kind,type:"B",p:{name:"堀田 恒夫",age:66,gender:"男性",role:"町議会議員（総務常任委員会）"},label:"議会で答弁する練習",
+    rules:`あなたは四万川町議会 総務常任委員会の委員、堀田 恒夫（66歳）です。委員会で、担当職員に「${D.CASE.title}」の事業者選定について質問します。住民の立場から、選定の理由、価格、地元への影響、リスクへの備えを具体的に問いただしてください。厳しめですが公正で、答えに筋が通っていれば納得を示します。`,
+    sugg:[`${sel}社を選定した理由をご説明します。`,"価格については、上限額と過去の発注実績に照らして確認しています。","懸念点については、契約の条件として手当てしています。"]};
+  const b=D.BIDDERS.find(x=>x.id===lost);
+  return {kind,type:"B",p:{name:"奥村 亮",age:48,gender:"男性",role:`${b.name} 営業部長`},label:"選ばれなかった事業者への説明の練習",
+    rules:`あなたは「${b.name}」の営業部長、奥村 亮（48歳）です。「${D.CASE.title}」で自社が選ばれなかったことに納得できず、担当職員に電話で理由の説明を求めています。評価の公平性を疑っており、自社の強みが正しく評価されたのかを問いただします。ただし暴言は使わず、筋の通った説明には一定の理解を示します。あなたの会社の提案の要点：${b.pts.join("／")}。見送り理由として町が考えていること（あなたはまだ知らない）：${D.rejects[b.id]||""}`,
+    sugg:["このたびはご応募いただき、ありがとうございました。評価の結果をご説明します。","評価は、公表した評価項目と配点にもとづいて行いました。"]};
+}
+function ensureModal(){
+  if(document.getElementById("ovl")) return;
+  document.body.insertAdjacentHTML("beforeend",`<div class="ovl" id="ovl" hidden><div class="oo" role="dialog" aria-modal="true" aria-labelledby="ooTitle">
+    <div class="oo-h"><span id="ooFace"></span><div class="t"><b id="ooTitle"></b><span id="ooSub"></span></div><button class="btn sub" id="ooStop" style="padding:8px 12px;font-size:14px">ストップ</button></div>
+    <div class="oo-b" id="ooBody" aria-live="polite"></div>
+    <div class="oo-f" id="ooFoot"><div class="sugg" id="ooSugg"></div><textarea id="ooIn" placeholder="あなたの言葉で話しかけてください"></textarea>
+      <div class="row"><button class="btn" id="ooSend">送る</button><span class="note" id="ooNote"></span></div></div></div></div>`);
+  document.getElementById("ooStop").onclick=()=>stop1on1();
+  document.getElementById("ooSend").onclick=()=>send1on1();
+  document.getElementById("ooIn").addEventListener("keydown",e=>{ if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); send1on1(); } });
+  document.getElementById("ovl").addEventListener("click",e=>{ if(e.target.id==="ovl") stop1on1(); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!document.getElementById("ovl").hidden) stop1on1(); });
+}
+function addMsg(cls,html){ const b=document.getElementById("ooBody"); b.insertAdjacentHTML("beforeend",`<div class="msg ${cls}">${html}</div>`); b.scrollTop=b.scrollHeight; return b.lastElementChild; }
+function open1on1(kind,idx){
+  ensureModal();
+  if(kind==="C"){ const p=D.PERSONAS[idx]; if(!p) return; OO={kind:"C",type:"C",p,label:"評価者との1on1",turns:[],n:0,sugg:[`${rank()[0].id}社を選ぶ場合、いちばん気をつけることは何ですか？`,"あなたと反対の意見を、どう受け止めていますか？","議会で説明するとき、どこを強調すべきですか？"]}; }
+  else { OO=Object.assign(partner(kind),{turns:[],n:0}); }
+  document.getElementById("ooFace").innerHTML=avatarSVG(OO.p);
+  document.getElementById("ooTitle").textContent=OO.p.name+(OO.type==="C"?"さんとの1on1":"さん（練習相手）");
+  document.getElementById("ooSub").textContent=OO.type==="C"?`${OO.p.role}／寄り合いでの発言を覚えています`:`${OO.p.role}／${OO.label}（内心も表示します）`;
+  document.getElementById("ooBody").innerHTML="";
+  document.getElementById("ooFoot").hidden=false;
+  document.getElementById("ooSugg").innerHTML=OO.sugg.map(x=>`<button type="button">${esc(x)}</button>`).join("");
+  document.querySelectorAll("#ooSugg button").forEach(b=>b.onclick=()=>{ const t=document.getElementById("ooIn"); t.value=b.textContent; t.focus(); });
+  addMsg("g4m",`<span class="lb">G4</span>${OO.type==="C"?`${esc(OO.p.name)}さんとの対話を始めます。${esc(OO.p.name.split(/\s/)[0])}さんは寄り合いで「${esc(OO.p.concl)}」という見解を示しました。気になることを、そのまま聞いてみてください。`:`${esc(OO.label)}を始めます。私が${esc(OO.p.role)}の${esc(OO.p.name)}さんを務めます。実際の相手とは違う反応になることもありますが、言葉にしてみること自体に意味があります。途中で「ストップ」を押せば、いつでも振り返りに戻れます。`}`);
+  document.getElementById("ovl").hidden=false;
+  if(!sampleFn){ addMsg("g4m",`<span class="lb">G4</span>（このデモでは、用意した受け答えで1on1の流れをご覧いただけます。下の候補を選ぶか、自由に入力してください）`); }
+  if(OO.type==="C"){ addMsg("them",`<span class="lb">${esc(OO.p.name)}として</span>「寄り合いでは、${esc(OO.p.concl.replace(/。$/,""))}、とお伝えしました。どんなことでも聞いてください。」`); }
+  else { reply1on1(true); }
+  setTimeout(()=>document.getElementById("ooIn").focus(),50);
+}
+function rulesC(){
+  const p=OO.p; const d=p.detail||{};
+  return `あなたは自治体の入札評価の寄り合い（G4+YORI-AI）に参加した評価者「${p.name}」です。寄り合いでの自分の発言を覚えたまま、担当職員と1対1で対話します。
+# あなたの設定
+${p.age}歳・${p.gender||""}／${p.role}／思考スタイル：${p.style}／大事にしていること：${(p.values||[]).join("、")}／陥りやすい見方：${p.bias||""}／リスク許容度${p.risk}
+# 寄り合いでのあなたの発言
+要旨：${p.text}
+結論：${p.concl}（推す事業者：${p.pick}社）
+${d.basis?`根拠：${d.basis}\n懸念：${d.concern}\n条件：${d.condition}`:""}
+# ほかの評価者の結論
+${D.PERSONAS.filter(x=>x!==p).map(x=>`- ${x.name}：${x.concl}`).join("\n")}
+${caseBrief()}
+# 話し方のルール
+- ${p.name}として一人称で、その人らしい語り口で話す。150〜300字。
+- 寄り合いでの見解と矛盾しない。新しい話を聞いて考えを変えるときは、その理由を言う。
+- 最終判断は職員が行うことを尊重し、決めつけない。入力にない事実や数字を作らない。
+- 出力は発言の本文だけ。名前やかぎかっこは付けない。`;
+}
+function rulesB(){
+  return `${OO.rules}
+${caseBrief()}
+# ルール
+- 一回の発言は100〜250字。現実にありそうな言い方で。入力にない事実や数字を作らない。
+- 出力はJSONのみ：{"say":"相手に向けた発言","inner":"口に出さない本音を30〜60字"}`;
+}
+async function send1on1(){
+  const t=document.getElementById("ooIn"); const v=t.value.trim(); if(!v||OO.busy) return;
+  t.value=""; addMsg("me",esc(v)); OO.turns.push({role:"user",content:"職員："+v}); await reply1on1(false);
+}
+async function reply1on1(first){
+  if(!sampleFn) return cannedReply(first);
+  OO.busy=true; const btn=document.getElementById("ooSend"); btn.disabled=true;
+  const wait=addMsg("them",`<span class="lb">${esc(OO.p.name)}として</span><span class="thinking" style="padding:0;display:inline-flex"><span></span><span></span><span></span></span>`);
+  try{
+    if(OO.type==="C"){
+      const turns=[{role:"user",content:rulesC()}].concat(OO.turns);
+      const r=await sampleFn(turns,{modelTier:"default",cache:false,onText:({text})=>{ wait.innerHTML=`<span class="lb">${esc(OO.p.name)}として</span>「${esc(text)}」`; }});
+      const say=r.text.trim().replace(/^「|」$/g,"");
+      wait.innerHTML=`<span class="lb">${esc(OO.p.name)}として</span>「${esc(say)}」`; OO.turns.push({role:"assistant",content:say});
+    } else {
+      const turns=[{role:"user",content:rulesB()+(first?"\n\n（対話を始めてください。最初の一言をどうぞ）":"")}].concat(OO.turns);
+      const o=await sampleFn.json(turns,{modelTier:"default",cache:false});
+      const say=String(o.say||"").replace(/^「|」$/g,""), inner=String(o.inner||"");
+      wait.innerHTML=`<span class="lb">${esc(OO.p.name)}として</span>「${esc(say)}」${inner?`<span class="inner">（内心：${esc(inner)}）</span>`:""}`;
+      OO.turns.push({role:"assistant",content:say});
+    }
+    if(!first) OO.n++;
+  }catch(e){ wait.innerHTML=`<span class="lb">G4</span>${esc(errMsg(e))}`; wait.className="msg g4m"; }
+  OO.busy=false; btn.disabled=false; document.getElementById("ooBody").scrollTop=1e9;
+}
+function stop1on1(){
+  if(!OO) { document.getElementById("ovl").hidden=true; return; }
+  if(OO.ended||!OO.n){ close1on1(); return; }
+  OO.ended=true; document.getElementById("ooFoot").hidden=true;
+  const m=addMsg("g4m",`<span class="lb">G4</span>お疲れさまでした。今の対話、いかがでしたか。実際に言葉にしてみて、気づいたことはありますか。<div class="actions" style="margin-top:10px"><button class="btn sub" id="ooRef">振り返りをまとめる</button><button class="btn sub" id="ooMore">続ける</button><button class="btn" id="ooClose">閉じる</button></div>`);
+  m.querySelector("#ooClose").onclick=close1on1;
+  m.querySelector("#ooMore").onclick=()=>{ OO.ended=false; m.remove(); document.getElementById("ooFoot").hidden=false; };
+  m.querySelector("#ooRef").onclick=async()=>{
+    const b=m.querySelector("#ooRef"); b.disabled=true; b.textContent="まとめています…";
+    if(!sampleFn){ addMsg("g4m",`<span class="lb">G4の振り返り</span>${esc(cannedReflect()).replace(/\n/g,"<br>")}`); b.textContent="振り返りをまとめました"; return; }
+    try{
+      const log1=OO.turns.map(t=>(t.role==="user"?"":OO.p.name+"：")+t.content).join("\n");
+      const r=await sampleFn(`次の対話を、自治体の担当職員のために振り返ってください。「相手がいちばん気にしていたこと」「うまく伝わったこと」「本番までに準備しておくこと」の3つを、それぞれ1〜2文で。見出しは【】で囲む。\n\n${log1}`,{modelTier:"default",cache:false});
+      addMsg("g4m",`<span class="lb">G4の振り返り</span>${esc(r.text).replace(/\n/g,"<br>")}`);
+    }catch(e){ addMsg("g4m",`<span class="lb">G4</span>${esc(errMsg(e))}`); }
+    b.textContent="振り返りをまとめました";
+  };
+}
+function close1on1(){
+  if(OO&&OO.n) log("職員",`1on1：${OO.p.name}（${OO.type==="C"?"評価者":OO.label}）と対話（${OO.n}往復）`);
+  OO=null; document.getElementById("ovl").hidden=true;
+}
+
+/* ================= 静的公開（AIをその場で動かさない版）の判定 ================= */
+const STATIC=!(window.claude&&window.claude.use);
+
+/* ================= 公募づくり ================= */
+const KB0={
+  title:"移住体験ツアー企画運営業務委託（令和9年度）", method:"公募型プロポーザル", budget:2200,
+  period:"契約締結日〜2028年3月31日", dept:"企画課 移住定住係",
+  purpose:"移住を考えている人に、町の暮らし・住まい・仕事を体験してもらい、参加後の移住相談と移住につなげる。",
+  why:"",
+  fee:"",
+  qual:[
+    {t:"地方自治法施行令第167条の4の規定に該当しない者",src:"定型"},
+    {t:"四万川町の競争入札参加資格者名簿（役務）に登録されている者、又は提出日までに申請した者",src:"定型"},
+    {t:"過去3年以内に、体験型ツアー又は移住関連事業を1件以上実施した実績がある者",src:"目的"}],
+  sched:[["公告・要領の配布","2027年2月1日（月）"],["質問の受付","2月1日（月）〜2月10日（水）"],["質問への回答","2月14日（日）町ホームページ"],["企画提案書の提出","2月24日（水）午後5時まで"],["プレゼンテーション審査","3月3日（水）"],["結果の通知","3月10日（水）"],["契約の締結","4月1日（木）予定"]],
+  reqs:[
+    {t:"年3回以上実施し、各回2泊3日・定員6組程度とする",src:"過去の発注"},
+    {t:"各回1回以上、先輩移住者と話す時間を設ける",src:"ヒアリング"},
+    {t:"空き家バンクの物件を見学する行程を入れる",src:"ヒアリング"},
+    {t:"商工会と連携し、町内の仕事を紹介する行程を入れる",src:"ヒアリング"},
+    {t:"参加者へのアンケートを実施し、3か月後にも状況を確認する",src:"G4との対話"},
+    {t:"参加者数・相談件数・移住件数を年度末に報告する",src:"G4との対話"},
+    {t:"旅行業法に基づく登録を有する者が実施する、又は登録事業者と連携する",src:"定型"},
+    {t:"参加者の傷害保険に加入し、安全管理の計画を提出する",src:"定型"}],
+  items:[
+    {t:"業務の理解（これまでのツアーの課題をどう捉えているか）",src:"G4との対話"},
+    {t:"ツアーの企画（3回分の行程表）",src:"目的"},
+    {t:"参加者を移住相談につなぐ方法",src:"G4との対話"},
+    {t:"実施体制と安全管理",src:"定型"},
+    {t:"町内事業者・住民との連携",src:"ヒアリング"},
+    {t:"見積書（内訳）",src:"定型"}],
+  crit:[
+    {label:"業務の理解",view:"これまでのツアーの課題（観光寄りになり、暮らしの話が少なかった）を捉え、改善の方向が示されているか",max:15,src:"G4との対話"},
+    {label:"企画内容（暮らしの体験）",view:"移住を考える人が、町での暮らしを具体的に想像できる企画になっているか",max:25,src:"目的"},
+    {label:"相談・移住へのつなぎ",view:"参加後に移住相談へ進んでもらう仕組みが具体的か",max:20,src:"G4との対話"},
+    {label:"実施体制・安全管理",view:"体制と人数は十分か。事故や悪天候のときの対応が示されているか",max:15,src:"定型"},
+    {label:"町内事業者・住民との連携",view:"先輩移住者・空き家の持ち主・町内の事業者の協力を得られる見込みがあるか",max:10,src:"ヒアリング"}],
+  price:15
+};
+const KB_TALK=[
+  {g4:"今日は、来年度の移住体験ツアーの公募をつくるお手伝いをします。最初に一つ聞かせてください。このツアーが1年後にどうなっていたら、「公募にしてよかった」と言えますか。",
+   me:"参加した人の中から、実際に移住相談に来てくれる人が増えて、1組でも移住してくれたらと思っています。今はアンケートの満足度しか見ていないんです。"},
+  {g4:"満足度は高いのに、相談にはあまりつながっていない、ということでしょうか。今年度の参加者のその後は、わかる範囲でどうでしたか。",
+   me:"今年度は3回で18組が参加して、その後相談に来たのは2組でした。「観光っぽくて、暮らしの話が少なかった」という声もありました。"},
+  {g4:"窓口では、移住を決めた人の多くが「先に移った人の暮らしが想像できた」と話している、と伺っています。ツアーでも、先輩移住者と話す時間を必ず入れてもらいますか。",
+   me:"それはぜひ入れたいです。あと、空き家の見学と、町の仕事の話もほしいです。問い合わせの半分以上は住まいと仕事なので。"},
+  {g4:"もう一つだけ。これまでは町内の団体さんに随意契約でお願いしてきました。今回公募にする理由を、議会や団体さんにはどう伝えますか。",
+   me:"内容をもっと良くしたいのと、運営できる人を広く募りたいからです。団体さんにも、ぜひ応募してほしいと思っています。"}];
+const KB_SUM=["ツアーの目的は「満足してもらうこと」ではなく、「移住相談に進んでもらうこと」。","評価で重く見たいのは、暮らしの体験（先輩移住者・空き家・仕事）と、参加後の相談へのつなぎ。","公募にする理由を、議会と町内の団体に説明できるようにしておく必要がある。"];
+const KB_FIX=[
+  {key:"hamada",p:{name:"浜田 千草",age:45,gender:"女性",role:"移住相談員／元地域おこし協力隊"},view:"現場（相談窓口）",
+   say:"ツアーの最後に「また相談してください」で終わると、ほとんどの人は帰ってから連絡してきません。相談につながった2組も、ツアーの夜に個別に話した方でした。",
+   fix:"ツアー後2週間以内に、参加者全員へ個別相談の機会を案内することを必須要件に入れる（平日夜・土日の予約も受ける）。",
+   apply:d=>{d.reqs.splice(5,0,{t:"ツアー後2週間以内に、参加者全員へ個別相談の機会を案内する（平日夜・土日の予約も受ける）",add:"浜田"});}},
+  {key:"kishimoto",p:{name:"岸本 澄江",age:64,gender:"女性",role:"元県庁財政課長／入札監視委員"},view:"財政・監査",fixedKey:"zaisei",
+   say:"参加者が払う宿泊費や食事代を、町の歳入にするのか事業者の収入にするのかが書かれていません。ここがあいまいだと、上限額の中に入るのかどうかで応募者の見積がばらばらになります。",
+   fix:"参加者負担金（宿泊・食事の実費）は事業者が受け取って精算し、上限額には含めないことを実施要領に明記する。",
+   apply:d=>{d.fee="参加者負担金（宿泊・食事の実費）は事業者が受け取って精算する。提案上限額には含めない。";d.feeAdd="岸本";}},
+  {key:"shimada",p:{name:"島田 巌",age:71,gender:"男性",role:"元町長／町議会議員 3期"},view:"議会・住民への説明",fixedKey:"gikai",
+   say:"長年お願いしてきた団体さんから外すのか、と議会で必ず聞かれます。それと、実績の要件だけだと、旅行業の登録がない町内の団体さんは単独では出せません。",
+   fix:"公募にする理由を趣旨に書き、共同企業体（町内の団体と旅行業者の組み合わせなど）での参加を認める。",
+   apply:d=>{d.why="これまでの成果と課題を踏まえ、内容の充実と担い手の拡大のため、本年度から公募型プロポーザルとする。町内の団体の参加も歓迎する。";d.whyAdd="島田";d.qual.push({t:"共同企業体での参加を認める（町内の団体と旅行業者の組み合わせなど）",add:"島田"});}},
+  {key:"onishi",p:{name:"大西 美帆",age:39,gender:"女性",role:"県内の旅行会社 企画担当（応募する側の視点）"},view:"応募する事業者",
+   say:"公告から提出まで23日だと、町外の事業者は現地を見ずに企画を書くことになります。先輩移住者や空き家の持ち主に協力をお願いする時間もありません。これでは良い提案が集まりにくいと思います。",
+   fix:"提出期限を1週間延ばし、任意参加の現地説明会を設ける。",
+   apply:d=>{d.sched.splice(2,0,["現地説明会（任意参加）","2月8日（月）",1]);const s=d.sched.find(x=>x[0]==="企画提案書の提出");s[1]="3月3日（水）午後5時まで";s[2]=1;const p=d.sched.find(x=>x[0]==="プレゼンテーション審査");p[1]="3月10日（水）";p[2]=1;const r=d.sched.find(x=>x[0]==="結果の通知");r[1]="3月17日（水）";r[2]=1;}},
+  {key:"fujii",p:{name:"藤井 達也",age:55,gender:"男性",role:"自治体調達アドバイザー／元市役所契約課長"},view:"評価の公平さ",
+   say:"「町での暮らしを具体的に想像できるか」は大事ですが、このままだと審査員によって点が大きく割れます。何を見れば良いと言えるのかを、行程表の中身で決めておくべきです。",
+   fix:"「企画内容」の評価の視点を、行程表で確かめられる形に書き換え、提案書に「相談につなぐ目標の組数と根拠」を書いてもらう。",
+   apply:d=>{const c=d.crit.find(x=>x.label.startsWith("企画内容"));c.view="各回の行程表で、先輩移住者との交流・空き家の見学・仕事の紹介に、どれだけの時間と中身をあてているか";c.add="藤井";d.items.splice(3,0,{t:"参加者のうち移住相談につなぐ目標の組数と、その根拠",add:"藤井"});}},
+  {key:"hayakawa",p:{name:"早川 颯",age:26,gender:"男性",role:"移住2年目の町民／ゲストハウス経営"},view:"使う側（移住を考える人）",fixedKey:"user",
+   say:"僕がツアーを探していたころは会社員で、平日に3日休むのは無理でした。子ども連れの家族も同じだと思います。参加できる人が限られると、本当に来てほしい人に届きません。",
+   fix:"3回のうち1回以上は土日を含む日程とし、事前のオンライン説明会を必須にする。",
+   apply:d=>{d.reqs.splice(1,0,{t:"3回のうち1回以上は土日を含む日程とし、事前にオンライン説明会を行う",add:"早川"});}},
+  {key:"shiraishi",p:{name:"白石 由香",age:38,gender:"女性",role:"ウェブアクセシビリティ診断士／弱視の当事者"},view:"誰もが参加できるか",fixedKey:"a11y",
+   say:"申込みのフォームや案内のチラシが、読み上げや拡大に対応していないことがよくあります。体の不自由な方が参加できるのかも、事前に聞ける場所がないと最初から諦めてしまいます。",
+   fix:"申込方法と案内資料をアクセシビリティに配慮した形にし、配慮が必要な方の相談先を明記する。",
+   apply:d=>{d.reqs.push({t:"申込フォームと案内資料は読み上げ・拡大に対応させ、配慮が必要な方の相談先を明記する",add:"白石"});}}
+];
+let KB=null, KBS=0, KBTALK=0, KBAPPLY=new Set(), KBTAB="yoryo", KBMAX=null;
+function kbDraft(){ const d=clone(KB0); KB_FIX.forEach(f=>{ if(KBAPPLY.has(f.key)) f.apply(d); }); if(KBMAX) d.crit.forEach((c,i)=>{ if(KBMAX[i]!=null) c.max=KBMAX[i]; }); return d; }
+const srcTag=s=>s?`<span class="pill" style="font-size:11.5px">${esc(s)}</span>`:"";
+const addTag=s=>s?`<span class="pill ok" style="font-size:11.5px">寄り合いで追加（${esc(s)}）</span>`:"";
+const KB_STEPS=["G4と目的を言葉にする","たたき台をつくる","寄り合いで点検する","確定して公告へ"];
+function kbNav(){
+  return `<nav class="kbnav" aria-label="公募づくりの流れ">${KB_STEPS.map((s,i)=>`<button class="kbst ${i===KBS?"now":(i<KBS?"done":"")}" data-k="${i}" ${i<=KBS?"":"disabled"}><span class="c">${i<KBS?"✓":i+1}</span>${s}</button>`).join("")}</nav>`;
+}
+function vKobo(i){
+  if(i!=null) KBS=i;
+  step=-1; renderSteps(); window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+  const d=kbDraft();
+  let body="";
+  if(KBS===0){
+    const shown=KB_TALK.slice(0,KBTALK+1);
+    body=`${pain("公募は数年に一度しか担当しない。何を書けばいいか分からず、前回の要領や他の自治体の公募を写すことになりがち。目的があいまいなまま評価基準を決めると、審査で点が割れ、選んだ理由も説明しにくい。","G4が問いかけて、事業の目的と、評価で何を重く見るかを言葉にします。ここで出た言葉が、そのまま公募のたたき台の材料になります。")}
+    <div class="card"><h3 style="margin-top:0">G4との対話（企画課 移住定住係）</h3>
+      <div class="chatwrap">${KB_TALK.slice(0,Math.min(KBTALK+1,KB_TALK.length)).map((t,k)=>`<div class="msg g4m"><span class="lb">G4</span>${esc(t.g4)}</div>${k<KBTALK?`<div class="msg me"><span class="lb" style="color:inherit;opacity:.85">職員</span>${esc(t.me)}</div>`:""}`).join("")}</div>
+      <div class="actions" style="margin-top:14px">${KBTALK<KB_TALK.length?`<button class="btn sub" id="kbAns">職員の答えを表示</button>`:""}</div>
+    </div>
+    ${KBTALK>=KB_TALK.length?`<div class="card" style="margin-top:16px;border-left:5px solid var(--pri)"><h3 style="margin-top:0">G4の整理：対話から見えてきたこと</h3><ul>${KB_SUM.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+      <p class="note" style="margin:0">あわせて、現場ヒアリングメモ（相談窓口・商工会）と過去の発注実績（2025年度 随意契約 1,650千円）を材料として読み込みました。</p></div>
+      <div class="actions"><button class="btn" id="kbNext">この内容でたたき台をつくる</button></div>`:""}`;
+  } else if(KBS===1||KBS===3){
+    const isFinal=KBS===3;
+    const tabs=[["yoryo","実施要領"],["reqs","仕様書の必須要件"],["items","提案書の記載項目"],["crit","評価基準と配点"]];
+    const qmax=sum(d.crit.map(c=>c.max)), tot=qmax+d.price;
+    let tb="";
+    if(KBTAB==="yoryo"){
+      tb=`<dl class="kv">
+        <dt>業務名</dt><dd>${esc(d.title)}</dd>
+        <dt>趣旨</dt><dd>${esc(d.purpose)}${d.why?`<br>${esc(d.why)} ${addTag(d.whyAdd)}`:""}</dd>
+        <dt>方式</dt><dd>${esc(d.method)}</dd>
+        <dt>提案上限額</dt><dd>${yen(d.budget)}（税込） ${srcTag("過去の発注")}<br><span class="note">2025年度（随意契約）1,650千円。回数・内容の充実分を見込む</span></dd>
+        ${d.fee?`<dt>参加者負担金</dt><dd>${esc(d.fee)} ${addTag(d.feeAdd)}</dd>`:""}
+        <dt>履行期間</dt><dd>${esc(d.period)}</dd>
+        <dt>参加資格</dt><dd><ul style="margin:0;padding-left:1.2em">${d.qual.map(q=>`<li>${esc(q.t)} ${q.add?addTag(q.add):srcTag(q.src)}</li>`).join("")}</ul></dd>
+      </dl>
+      <h3>日程</h3><div class="tcard scroll"><table><tbody>${d.sched.map(s=>`<tr><td>${esc(s[0])}</td><td>${esc(s[1])} ${s[2]?`<span class="pill ok" style="font-size:11.5px">寄り合いで変更（大西）</span>`:""}</td></tr>`).join("")}</tbody></table></div>`;
+    } else if(KBTAB==="reqs"){
+      tb=`<p class="note">提案書に対応方法を必ず書いてもらう項目です。審査の画面では、各社がこれを満たしているかを「記載あり／要確認／記載なし」で点検します。</p><ol>${d.reqs.map(r=>`<li>${esc(r.t)} ${r.add?addTag(r.add):srcTag(r.src)}</li>`).join("")}</ol>`;
+    } else if(KBTAB==="items"){
+      tb=`<p class="note">評価項目と対応がわかるよう、この順に見出しをつけて書いてもらいます。</p><ol>${d.items.map(r=>`<li>${esc(r.t)} ${r.add?addTag(r.add):srcTag(r.src)}</li>`).join("")}</ol>`;
+    } else {
+      tb=`<p class="note">配点は${isFinal?"確定済みです":"その場で変えられます。合計が100点になるように調整してください"}。価格以外は5段階（A 100%〜E 0%）で評価し、委員の平均を評価点とします。</p>
+      <div class="tcard scroll"><table><thead><tr><th>評価項目</th><th>評価の視点</th><th class="num">配点</th></tr></thead><tbody>
+      ${d.crit.map((c,k)=>`<tr><td><b>${esc(c.label)}</b><br>${c.add?addTag(c.add):srcTag(c.src)}</td><td>${esc(c.view)}</td><td class="num">${isFinal?`${c.max}点`:`<input type="number" min="0" max="50" step="5" value="${c.max}" data-m="${k}" class="kbmax" aria-label="${esc(c.label)}の配点">`}</td></tr>`).join("")}
+      <tr><td><b>見積価格</b></td><td>最低見積額 ÷ 当該見積額 × ${d.price}</td><td class="num">${d.price}点</td></tr>
+      <tr><td colspan="2" style="text-align:right"><b>合計</b></td><td class="num"><b id="kbTot" style="color:${tot===100?"var(--ok)":"var(--ng)"}">${tot}点</b></td></tr></tbody></table></div>`;
+    }
+    const n=KBAPPLY.size;
+    body=`${isFinal?"":pain("たたき台を一からつくるには、要領・仕様・評価基準の3つを、目的と食い違わないように書く必要がある。前回の写しでは、今回の目的に合わない評価項目が残りやすい。","対話で決めた目的と、ヒアリングメモ・過去の発注実績から、実施要領・必須要件・提案書の記載項目・評価基準のたたき台をつくります。各項目に、どの材料から来たかを示します。")}
+    ${isFinal?`<div class="card" style="border-left:5px solid var(--ok)"><h3 style="margin-top:0">公募の内容を確定しました</h3><p style="margin:0">寄り合いの指摘を${n}件反映しました。下のタブで最終版を確認できます。確定した評価項目と必須要件は、提案書が届いたあとの審査（読み比べ・プレゼン質問・採点・選定理由書）にそのまま使われます。</p></div>`:""}
+    <div class="tabs" role="tablist" style="margin-top:18px">${tabs.map(t=>`<button class="tab" role="tab" data-kt="${t[0]}" aria-selected="${KBTAB===t[0]}">${t[1]}</button>`).join("")}</div>
+    <div class="card">${tb}</div>
+    ${isFinal?`<h2>公告文の下書き</h2><div class="card"><pre class="kbpre" id="kbNotice">${esc(kbNotice(d))}</pre><div class="actions" style="margin-top:8px"><button class="btn sub" id="kbCopy">下書きをコピー</button><span class="note" id="kbCopied"></span></div></div>
+      <h2>判断の記録</h2><div class="tcard scroll"><table><thead><tr><th>時刻</th><th>だれが</th><th>内容</th></tr></thead><tbody>${KBLOG.map(l=>`<tr><td class="num">${esc(l.t)}</td><td>${esc(l.by)}</td><td>${esc(l.text)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="actions"><button class="btn" id="kbToReview">提案書が届いたら：審査の画面の例を見る</button><button class="btn sub" id="kbHome">担当案件の一覧へ</button></div>`
+     :`<div class="actions"><button class="btn" id="kbNext">寄り合いで点検する</button><span class="note">点検の前でも、配点はここで変えられます。</span></div>`}`;
+  } else if(KBS===2){
+    const fk=FIXED;
+    const isF=f=>!!(f.fixedKey&&fk.includes(f.fixedKey));
+    const ord=KB_FIX.filter(isF).concat(KB_FIX.filter(f=>!isF(f)));
+    body=`${pain("公募は職員だけで書くため、使う人・応募する事業者・議会から見た抜けや偏りに、公告してから気づく。質問が殺到したり、応募が1者だけになったりする。","住民・利用者・財政・議会・応募する事業者・調達の専門家の視点で、公募そのものを点検します。指摘を「反映する」と、たたき台がその場で書き換わります。")}
+    <p class="note">町の固定メンバー（${fixedOpts().map(o=>esc(o.label)).join("、")||"なし"}）に、この案件に合わせた視点を加えています。反映するかどうかは職員が決めます。</p>
+    <div class="kbfix">${ord.map(f=>{ const on=KBAPPLY.has(f.key); return `<div class="card kbf ${on?"on":""}">
+      <div class="kbf-h"><span class="kbf-av">${avatarSVG(Object.assign({},f.p))}</span><div><b>${esc(f.p.name)}</b>（${f.p.age}）${isF(f)?` <span class="pill pri" style="font-size:11.5px">町の固定メンバー</span>`:""}<br><span class="note">${esc(f.p.role)}／${esc(f.view)}の視点</span></div></div>
+      <p style="margin:8px 0">「${esc(f.say)}」</p>
+      <div class="kbf-fix"><b>修正の提案</b>${esc(f.fix)}</div>
+      <div class="actions" style="margin-top:10px"><button class="btn ${on?"sub":""}" data-fx="${f.key}">${on?"反映を取り消す":"反映する"}</button>${on?`<span class="pill ok">反映済み</span>`:""}</div></div>`; }).join("")}</div>
+    <div class="actions"><button class="btn sub" id="kbBack">たたき台を見る（反映${KBAPPLY.size}件）</button><button class="btn" id="kbNext">この内容で確定する</button></div>`;
+  }
+  view.innerHTML=`<a href="#" class="back" id="home">担当案件の一覧へ</a>
+  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill pri">公募づくり</span><span class="pill">${esc(KB0.method)}</span><span class="pill">${esc(KB0.dept)}</span></div>
+  <h1>${esc(KB0.title)}</h1>${kbNav()}${body}`;
+  view.querySelector("#home").addEventListener("click",e=>{e.preventDefault();go(-1);});
+  view.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{const k=+b.dataset.k; if(k<=KBS) vKobo(k);}));
+  const q=s=>view.querySelector(s);
+  if(q("#kbAns")) q("#kbAns").addEventListener("click",()=>{ KBTALK++; if(KBTALK>=KB_TALK.length){ kbLog("G4","職員との対話から、事業の目的と評価で重く見る点を整理"); } vKobo(); setTimeout(()=>{ const m=view.querySelectorAll(".chatwrap .msg"); if(m.length) m[m.length-1].scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"}); },30); });
+  if(q("#kbNext")) q("#kbNext").addEventListener("click",()=>{
+    if(KBS===0) kbLog("G4+YORI-AI","実施要領・必須要件・提案書の記載項目・評価基準のたたき台を作成");
+    if(KBS===1){ const t=sum(kbDraft().crit.map(c=>c.max))+KB0.price; if(t!==100){ alertTot(); return; } }
+    if(KBS===2){ kbLog("職員",`寄り合いの指摘${KBAPPLY.size}件を反映し、公募の内容を確定`); KBTAB="yoryo"; }
+    vKobo(KBS+1); });
+  if(q("#kbBack")) q("#kbBack").addEventListener("click",()=>{ KBTAB="reqs"; vKobo(1); });
+  view.querySelectorAll("[data-kt]").forEach(b=>b.addEventListener("click",()=>{ KBTAB=b.dataset.kt; vKobo(); }));
+  view.querySelectorAll(".kbmax").forEach(inp=>inp.addEventListener("change",()=>{
+    if(!KBMAX) KBMAX=KB0.crit.map(()=>null); KBMAX[+inp.dataset.m]=Math.max(0,Math.min(50,+inp.value||0));
+    const t=sum(kbDraft().crit.map(c=>c.max))+KB0.price; const el=q("#kbTot"); el.textContent=t+"点"; el.style.color=t===100?"var(--ok)":"var(--ng)";
+    kbLog("職員",`配点を変更（${KB0.crit[+inp.dataset.m].label}：${KBMAX[+inp.dataset.m]}点）`); }));
+  view.querySelectorAll("[data-fx]").forEach(b=>b.addEventListener("click",()=>{
+    const k=b.dataset.fx, f=KB_FIX.find(x=>x.key===k);
+    if(KBAPPLY.has(k)){ KBAPPLY.delete(k); kbLog("職員",`${f.p.name}さんの指摘の反映を取り消し`); }
+    else { KBAPPLY.add(k); kbLog("職員",`${f.p.name}さんの指摘を反映：${f.fix}`); }
+    const y=window.scrollY; vKobo(); window.scrollTo({top:y}); }));
+  if(q("#kbCopy")) q("#kbCopy").addEventListener("click",async()=>{ try{ await navigator.clipboard.writeText(q("#kbNotice").textContent); q("#kbCopied").textContent="コピーしました"; }catch(e){ q("#kbCopied").textContent="コピーできませんでした。文章を選択してコピーしてください"; } });
+  if(q("#kbToReview")) q("#kbToReview").addEventListener("click",()=>{ D=clone(SAMPLE); D.mode="sample"; resetFlow(); log("職員","案件を開き、評価を開始"); go(0); });
+  if(q("#kbHome")) q("#kbHome").addEventListener("click",()=>go(-1));
+  function alertTot(){ KBTAB="crit"; vKobo(); const n=view.querySelector(".actions .note"); if(n){ n.textContent="評価基準の配点の合計が100点になるように調整してください。"; n.style.color="var(--ng)"; n.scrollIntoView({block:"center"}); } }
+}
+let KBLOG=[];
+function kbLog(by,text){ KBLOG.push({t:now(),by,text}); }
+function kbNotice(d){
+  return `四万川町告示第〇号
+
+${d.title}に係る公募型プロポーザルの実施について
+
+次のとおり、企画提案を募集します。
+
+1　業務名　${d.title}
+2　業務の目的　${d.purpose}${d.why?"\n　　　　　　　"+d.why:""}
+3　提案上限額　${yen(d.budget)}（消費税及び地方消費税を含む）${d.fee?"\n　　　　　　　"+d.fee:""}
+4　履行期間　${d.period}
+5　参加資格　実施要領に定めるとおり${d.qual.some(q=>q.add)?"（共同企業体での参加を認める）":""}
+6　日程
+${d.sched.map(s=>`　　${s[0]}：${s[1]}`).join("\n")}
+7　評価基準　${d.crit.map(c=>`${c.label}（${c.max}点）`).join("、")}、見積価格（${d.price}点）
+8　実施要領等の配布　四万川町ホームページに掲載
+9　問い合わせ先　四万川町 ${d.dept}
+
+令和9年2月1日
+四万川町長　〇〇 〇〇
+
+※デモ用の架空の自治体・案件です。`;
+}
+
+/* ================= 入札（総合評価落札方式）の必須要件チェック ================= */
+const NY={
+  title:"町道橋梁定期点検業務（12橋）", method:"総合評価落札方式（簡易型）", cap:14300, period:"契約締結日〜2027年2月26日",
+  committee:"10月14日（水）", open:"10月21日（水）",
+  hist:["2016年度 1巡目（12橋）指名競争入札 8,800千円","2021年度 2巡目（12橋）総合評価落札方式 9,570千円（土佐コンサルタンツ）判定Ⅲが2橋","2023年度 近隣町（15橋）総合評価落札方式 13,200千円"],
+  voices:["建設課：判定Ⅲの2橋（川口橋・中ノ瀬橋）は補修の優先順位を決めたい。前回からの損傷の変化がわかる報告がほしい","建設課：技術職員が1名しかおらず、点検結果を読み解くのに時間がかかる","地元区長：通学路の橋は朝夕の通学時間帯の規制を避けてほしい。前回は規制が長く、苦情があった"],
+  reqs:["国土交通省「道路橋定期点検要領」に準拠すること","全部材を近接目視で点検すること（ドローン等は補助として可）","管理技術者は技術士（建設部門）又はRCCM（鋼構造及びコンクリート）","各点検班に道路橋点検士を配置すること","点検調書を県の様式で提出すること","交通規制計画を着手前に提出し、通学時間帯の規制を避けること"],
+  bidders:[
+    {id:"A",name:"株式会社土佐コンサルタンツ",place:"高知市",price:13420,
+     r:[["ok","要領に準拠すると明記"],["ok","全部材を近接目視。ドローンは高所の補助撮影"],["ok","技術士（建設部門）"],["ok","道路橋点検士3名・2班"],["ok","県様式で提出"],["ok","7:00〜8:30、15:00〜17:00を避けると明記。計画は着手前に提出"]],
+     tech:[13,18,17,9,3], why:["技術士＋点検士3名。前回の本町の点検を受託（県内延べ320橋）","前回データと比べ、判定Ⅲの2橋を含む12橋の経年変化レポートを作成","点検車＋近接目視。要領どおりで確実","通学時間帯を具体的な時刻で避ける計画","県内（高知市）。町内の拠点はない"]},
+    {id:"B",name:"四国橋梁技研株式会社",place:"松山市",price:12100,
+     r:[["missing","要領への準拠の記載なし"],["ng","「ドローン撮影を主とし、必要に応じて近接目視」。全部材の近接目視を満たさないおそれ"],["ok","RCCM（鋼構造及びコンクリート）"],["partial","点検士2名。班の数と配置の記載なし"],["ok","県様式で提出。加えて損傷の定量データ"],["partial","「協議のうえ決定」のみ。通学時間帯の記載なし"]],
+     tech:[11,12,10,5,1], why:["RCCM＋点検士2名。班の体制が不明","AI画像解析でひび割れを定量化し、補修の優先順位を数値で示す","ドローン主体で、法定の近接目視を満たすか疑わしい","規制計画は協議のうえ決定。通学時間帯の配慮の記載なし","県外（松山市）"]},
+    {id:"C",name:"株式会社かわせみ測量設計",place:"四万川町内",price:11440,
+     r:[["partial","前回調書を参照するとあるが、要領への準拠は明記なし"],["ok","ロープアクセスで全部材を近接目視"],["ok","RCCM（鋼構造及びコンクリート）"],["partial","自社1名＋協力会社1名。協力会社の点検士の資格の確認が必要"],["ok","県様式で提出"],["ok","通学時間帯を避け、計画は着手前に提出"]],
+     tech:[11,13,15,9,5], why:["RCCM。点検士は自社1名、もう1名は協力会社","前回調書を参照。経年変化の報告は記載なし","ロープアクセスで点検車が入れない狭い橋にも対応","町内の事業者として通学時間帯や行事を把握","町内。災害時の緊急点検に即日対応"]}],
+  crit:[{label:"技術者の能力",max:15},{label:"業務の実施方針",max:20},{label:"点検手法の妥当性",max:20},{label:"安全管理・交通規制",max:10},{label:"地域精通度",max:5}],
+  pmax:30,
+  checks:[
+    {about:"B社：必須要件2（近接目視）",q:"ドローン撮影を主とする計画で、全部材を近接目視で点検する要件をどう満たしますか。近接目視を行う部材の範囲と人員を示してください。",why:"要件を満たさない場合は、技術点ではなく適合性（失格）の判断になる"},
+    {about:"B社：必須要件1・4",q:"道路橋定期点検要領への準拠と、各班への道路橋点検士の配置を確認させてください。",why:"準拠の記載なし。点検士2名の班体制が不明"},
+    {about:"C社：必須要件4",q:"協力会社から加わる1名の道路橋点検士の資格証の写しを提出してください。",why:"協力会社の技術者の資格が確認できない"},
+    {about:"C社：業務の実施方針",q:"判定Ⅲの2橋について、前回からの損傷の変化をどのように報告しますか。",why:"建設課が求める経年変化の報告の記載なし"}]
+};
+let NYOPEN=false;
+function vNyusatsu(){
+  step=-1; renderSteps(); window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+  const T=b=>sum(b.tech), minP=Math.min(...NY.bidders.map(b=>b.price)), ps=b=>r1(minP/b.price*NY.pmax);
+  const fail=b=>b.r.some(x=>x[0]==="ng");
+  const rows=NY.bidders.map(b=>({b,t:T(b),p:ps(b),all:r1(T(b)+ps(b))})).sort((x,y)=>(fail(x.b)-fail(y.b))||(NYOPEN?y.all-x.all:y.t-x.t));
+  const pillN=s=>s==="ng"?`<span class="pill ng"><span aria-hidden="true">✕</span>満たさない疑い</span>`:stPill(s);
+  view.innerHTML=`<a href="#" class="back" id="home">担当案件の一覧へ</a>
+  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill">${esc(NY.method)}</span><span class="pill">建設課</span><span class="pill warn">評価委員会まで14日</span></div>
+  <h1>${esc(NY.title)}</h1>
+  ${pain("技術職員は1名。3社の技術提案書が特記仕様書の必須要件を満たしているかを、一つずつ照らし合わせるだけで時間がかかる。見落とせば、要件を満たさない事業者が落札するおそれがある。","必須要件を各社が満たしているかを一覧にし、満たさない疑いがある点を先に示します。技術評価の参考点と理由を添え、開札後に価格点を合わせた総合評価点を示します。")}
+  <div class="card" style="border-left:5px solid var(--pri)"><h3 style="margin-top:0">プロポーザルとの違い</h3>
+    <ul style="margin:0"><li>入札は、仕様が決まっていて、<b>必須要件を満たすことが前提</b>です。満たさない場合は点数ではなく、失格かどうかの判断になります。</li>
+    <li>総合評価落札方式では、技術評価を先に済ませ、<b>開札で価格を合わせて</b>落札者を決めます。プロポーザルのように選んだ後で仕様を詰めることはしません。</li>
+    <li>そのため、このAIは「どの提案が良いか」よりも先に、<b>要件の抜けと、確認すべき点</b>を示します。</li></ul></div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3 style="margin-top:0">案件の概要</h3><dl class="kv"><dt>予定価格の上限</dt><dd>${yen(NY.cap)}（税込）</dd><dt>履行期間</dt><dd>${esc(NY.period)}</dd><dt>評価委員会</dt><dd>${esc(NY.committee)}</dd><dt>開札</dt><dd>${esc(NY.open)}</dd></dl></div>
+    <div class="card"><h3 style="margin-top:0">過去の発注と現場の声</h3><ul style="margin:0;font-size:14.5px">${NY.hist.concat(NY.voices).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>
+  <h2>必須要件のチェック</h2>
+  <div class="tcard scroll"><table><thead><tr><th>必須要件（特記仕様書）</th>${NY.bidders.map(b=>`<th>${b.id}社 ${esc(b.name)}<br><span class="note">${esc(b.place)}</span></th>`).join("")}</tr></thead><tbody>
+  ${NY.reqs.map((rq,i)=>`<tr><td><b>${i+1}</b>　${esc(rq)}</td>${NY.bidders.map(b=>`<td>${pillN(b.r[i][0])}<br><span style="font-size:13.5px">${esc(b.r[i][1])}</span></td>`).join("")}</tr>`).join("")}
+  </tbody></table></div>
+  <div class="card" style="margin-top:12px;border-left:5px solid var(--ng)"><b style="color:var(--ng)">要件を満たさない疑い：B社（必須要件2）</b><br>ドローン撮影を主とする計画で、法定の近接目視を満たさないおそれがあります。AI画像解析による定量化は建設課の悩み（読み解きに時間がかかる）に応える魅力的な提案ですが、まず適合性を確認する必要があります。</div>
+  <h2>評価委員会の前に確認すること</h2>
+  <div class="tcard scroll"><table><thead><tr><th>対象</th><th>確認すること</th><th>理由</th></tr></thead><tbody>${NY.checks.map(c=>`<tr><td>${esc(c.about)}</td><td>${esc(c.q)}</td><td><span class="note">${esc(c.why)}</span></td></tr>`).join("")}</tbody></table></div>
+  <h2>技術評価の参考点${NYOPEN?"と総合評価点":""}</h2>
+  <p class="note">AIの点数は参考点です。確定点は評価委員会が決めます。${NYOPEN?"":"価格は開札まで見えない前提で、技術評価だけを示しています。"}</p>
+  <div class="tcard scroll"><table><thead><tr><th>事業者</th>${NY.crit.map(c=>`<th class="num">${esc(c.label)}<br><span class="note">${c.max}点</span></th>`).join("")}<th class="num">技術点<br><span class="note">70点</span></th>${NYOPEN?`<th class="num">入札価格</th><th class="num">価格点<br><span class="note">30点</span></th><th class="num">総合評価点</th>`:""}</tr></thead><tbody>
+  ${rows.map(x=>`<tr><td><b>${x.b.id}社</b> ${esc(x.b.name)}${fail(x.b)?`<br><span class="pill ng">要件の確認が必要</span>`:""}</td>${x.b.tech.map((v,i)=>`<td class="num" title="${esc(x.b.why[i])}">${v}</td>`).join("")}<td class="num"><b>${x.t}</b></td>${NYOPEN?`<td class="num">${yen(x.b.price)}</td><td class="num">${x.p}</td><td class="num"><b>${x.all}</b></td>`:""}</tr>`).join("")}
+  </tbody></table></div>
+  <details class="card" style="margin-top:12px"><summary><b>参考点の理由を見る</b></summary>${NY.bidders.map(b=>`<h3>${b.id}社 ${esc(b.name)}</h3><ul>${NY.crit.map((c,i)=>`<li><b>${esc(c.label)}（${b.tech[i]}/${c.max}）</b>：${esc(b.why[i])}</li>`).join("")}</ul>`).join("")}</details>
+  ${NYOPEN?`<div class="card" style="margin-top:12px"><h3 style="margin-top:0">開札後の整理</h3><ul style="margin:0"><li>価格は3社とも予定価格の上限（${yen(NY.cap)}）以内。最も低いのはC社（${yen(11440)}、上限の80%）。</li><li>B社が必須要件2を満たさないと判断された場合、総合評価点にかかわらず落札者にはなりません。</li><li>A社とC社の総合評価点の差は2.6点。技術点ではA社、価格点と地域精通度ではC社が上回ります。</li><li>前回（2021年度）の契約額9,570千円と比べ、今回は3社とも高い水準です。近隣町（15橋・13,200千円）とあわせて、予定価格の根拠を説明できるようにしておきます。</li></ul></div>`:""}
+  <div class="actions">${NYOPEN?`<button class="btn sub" id="nyClose">開札前の表示に戻す</button>`:`<button class="btn" id="nyOpen">開札する（価格点を加える）</button>`}<button class="btn sub" id="nyHome">担当案件の一覧へ</button></div>`;
+  view.querySelector("#home").addEventListener("click",e=>{e.preventDefault();go(-1);});
+  view.querySelector("#nyHome").addEventListener("click",()=>go(-1));
+  const o=view.querySelector("#nyOpen"); if(o) o.addEventListener("click",()=>{ NYOPEN=true; vNyusatsu(); });
+  const c=view.querySelector("#nyClose"); if(c) c.addEventListener("click",()=>{ NYOPEN=false; vNyusatsu(); });
+}
+
+/* ================= 1on1（静的公開版：用意した受け答え） ================= */
+function cannedC(text){
+  const p=OO.p, d=p.detail||{};
+  const k=OO.n;
+  if(/気をつけ|注意|条件/.test(text)) return d.condition||p.concl;
+  if(/反対|違う意見|ほかの/.test(text)) return d.concern||p.concl;
+  if(/議会|説明|住民/.test(text)) return `議会で強調すべきなのは、点数よりも「何を大事にして選んだか」です。${p.concl}　そのうえで、弱いところは把握して条件をつけた、と言えるようにしておくことが大切だと思います。`;
+  return [d.basis, d.concern, d.condition][k%3]||p.text;
+}
+const CANNED_B={
+  giin:[{say:"まず伺います。今回の事業者を選んだ理由を、住民にわかる言葉で説明してください。点数が高かったから、では納得しない人も多いですよ。",inner:"点数の話だけで終わらせるなら、もう一歩踏み込もう"},
+        {say:"なるほど。では価格です。いちばん安い事業者ではありませんね。その差額は、町民にとって何の得になるんですか。",inner:"差額の理由を一言で言えるかどうかを見たい"},
+        {say:"最後に。選んだ事業者の弱いところも、把握はしているんでしょうね。何か起きたとき、選定のときに分かっていたのかと聞かれますよ。",inner:"条件をつけているなら、それで十分だと思っている"},
+        {say:"わかりました。弱点を把握したうえで、条件をつけて選んだ。その経緯を書面で残しておいてください。私からは以上です。",inner:"筋は通っている。書面があれば委員会でも守れる"}],
+  jigyo:[{say:"お電話ありがとうございます。正直に申し上げて、今回の結果には納得できていません。当社の提案のどこが足りなかったのか、具体的に教えていただけますか。",inner:"評価が公平だったのかを確かめたい"},
+        {say:"評価項目と配点は公表されていましたね。それで、当社はどの項目で差がついたんでしょうか。他社の提案内容までは聞きませんが、うちの点数の理由は知りたいんです。",inner:"他社の話は無理でも、自社の点の理由は聞く権利がある"},
+        {say:"……そうですか。その点は、提案書に書き切れていなかったかもしれません。次の機会に生かせるよう、今の説明を書面でいただくことはできますか。",inner:"理由がはっきりしていれば、次に生かせる"},
+        {say:"わかりました。丁寧に説明していただいたので、今回は受け止めます。また次の公募があれば応募させていただきます。",inner:"理由が聞けたので、これ以上は争わない"}]};
+function cannedReply(first){
+  const btn=document.getElementById("ooSend");
+  const wait=addMsg("them",`<span class="lb">${esc(OO.p.name)}として</span><span class="thinking" style="padding:0;display:inline-flex"><span></span><span></span><span></span></span>`);
+  OO.busy=true; btn.disabled=true;
+  setTimeout(()=>{
+    if(OO.type==="C"){
+      const last=(OO.turns.filter(t=>t.role==="user").pop()||{}).content||"";
+      const say=cannedC(last);
+      wait.innerHTML=`<span class="lb">${esc(OO.p.name)}として</span>「${esc(say)}」`; OO.turns.push({role:"assistant",content:say});
+    } else {
+      const arr=CANNED_B[OO.kind]||CANNED_B.jigyo; const o=arr[Math.min(OO.n+(first?0:1),arr.length-1)];
+      wait.innerHTML=`<span class="lb">${esc(OO.p.name)}として</span>「${esc(o.say)}」<span class="inner">（内心：${esc(o.inner)}）</span>`; OO.turns.push({role:"assistant",content:o.say});
+    }
+    if(!first) OO.n++;
+    OO.busy=false; btn.disabled=false; document.getElementById("ooBody").scrollTop=1e9;
+  }, reduce?50:900);
+}
+function cannedReflect(){
+  const giin=OO.kind==="giin";
+  return giin?"【相手がいちばん気にしていたこと】価格の差額が町民にとって何の得になるのか、そして弱点を選定時に把握していたかどうか。\n【うまく伝わったこと】弱点を把握したうえで、条件をつけて選んだという経緯。\n【本番までに準備しておくこと】差額の理由を一言で言えるようにし、条件をつけた経緯を書面（判断ログ・理由書）で用意しておく。"
+   : OO.type==="C" ? `【相手がいちばん気にしていたこと】${OO.p.name}さんは「${OO.p.concl}」という立場から、選んだ後の条件づけを重く見ていた。\n【うまく伝わったこと】職員が最終判断を行うこと、そのうえで意見を材料にしたいこと。\n【本番までに準備しておくこと】この意見を、契約の条件や選定理由書のどこに反映するかを決めておく。`
+   : "【相手がいちばん気にしていたこと】評価が公平だったか、自社の点数の理由は何か。\n【うまく伝わったこと】公表した評価項目と配点にもとづいて評価したこと。\n【本番までに準備しておくこと】説明できる範囲（自社の点数と理由）と、話せない範囲（他社の提案内容）を分けた回答メモを用意する。";
+}
+
+go(-1);
+})();
+</script>
+</body>
+</html>
