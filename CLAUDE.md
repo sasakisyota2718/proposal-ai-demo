@@ -12,16 +12,47 @@
 
 ## ファイル構成
 
-`index.html` 1ファイルで完結（ビルドなし）。主なブロック:
+ビルドなし。ブラウザの ES モジュール（`import` / `export`）で読み込む。
 
-- `SAMPLE` / `DETAILS` / `EXTRA_PERSONAS`: プロポーザル審査（移住・定住ポータル）のサンプルデータと寄り合いの評価者
-- `FIXED_OPTS`: 県の固定メンバー（寄り合いに毎回入れる視点）
-- `PRESETS`: claude.ai上でAIをその場で動かすときの素材（静的公開では未使用）
-- `KB0` / `KB_TALK` / `KB_FIX` / `vKobo()`: 公募づくり（移住体験ツアー）
-- `NY` / `vNyusatsu()`: 入札（県道橋梁点検・総合評価落札方式）の必須要件チェック
-- `cannedReply()` など: 静的公開時の1on1の受け答え
+```
+index.html          画面の枠だけ。css/style.css と js/main.js を読み込む
+css/style.css
+js/
+  main.js           入口（AIが使えるかを確かめ、一覧画面を出す）
+  state.js          画面をまたいで共有する状態 S（案件 S.D、ステップ、判断ログ S.LOG など）
+  app.js            画面の切りかえ go()、ステップ表示、log()、pain() などの共通部品
+  util.js           esc / yen / todayJa / copyText などの小さな関数
+  scoring.js        参考点・確定点・価格点・順位の計算、記載状況の判定
+  personas.js       寄り合いの評価者の選び方（県の固定メンバー、モードごとの人数）
+  avatar.js         似顔絵
+  upload.js         資料の読み込み（PDF・Word・PowerPoint・Excel）
+  live.js           AIをその場で動かす処理（claude.ai上でだけ使う）
+  oneonone.js       1on1・答弁練習（AI版と、用意した受け答えの静的版）
+  views/            画面ごとの描画（home / materials / read / yoriai / score / docs / form / kobo / nyusatsu）
+  data/             サンプルデータ（sample / kobo / nyusatsu / canned / presets）。すべて架空
+tools/build-artifact.mjs   claude.ai用に1つのHTMLにまとめるスクリプト
+```
 
-`STATIC`（`window.claude` がない環境）のときは、AIを呼ばずにサンプルデータで全画面を見せる。claude.aiのアーティファクトとして開くと、AIのライブ実行が使える。
+- 複数の画面で使う状態は `S`（`js/state.js`）に置き、`S.xxx` で読み書きする。1つのファイルの中だけで使う状態は、そのファイルの `let` でよい。
+- トップレベルの名前は、ファイルをまたいでも重複させない（`build-artifact.mjs` が1つのスコープにまとめるため。重複するとエラーで止まる）。
+- `import` は `import { a, b } from "./x.js";` の形だけを使う。
+- `STATIC`（`window.claude` がない環境）のときは、AIを呼ばずにサンプルデータで全画面を見せる。claude.aiのアーティファクトとして開くと、AIのライブ実行が使える。
+
+### ローカルで開く
+
+ES モジュールは `file://`（ダブルクリック）では動かない。サーバーを立てて開く。
+
+```
+python3 -m http.server 8000   # → http://localhost:8000/
+```
+
+### claude.ai 用の1ファイル版
+
+```
+node tools/build-artifact.mjs   # → dist/claude-artifact.html（git には入れない）
+```
+
+できた `dist/claude-artifact.html` をアーティファクトとして貼る。このファイルはダブルクリックでも開ける。
 
 ## データのルール
 
@@ -44,11 +75,14 @@ git push origin main main:gh-pages
 
 （Settings → Pages の公開元を `main` に変えれば、`main` への push だけで済む。）
 
+Netlify でも、ビルドなしでこのフォルダをそのまま配信できる（`netlify.toml`）。
+
 ## 確認
 
-変更後はブラウザで開き、次を通しで操作してコンソールにエラーがないことを確認する。
+変更後はローカルのサーバーで開き、次を通しで操作してコンソールにエラーがないことを確認する。
 
 1. 一覧 → 公募づくり（対話 → たたき台 → 寄り合い点検で「反映する」 → 確定）
 2. 一覧 → 移住・定住ポータル（読み比べ → 寄り合い → 1on1 → 採点 → 書類）
 3. 一覧 → 県道橋梁点検（必須要件 → 開札）
 4. スマホ幅（390px）で横スクロールが出ないこと
+5. `node tools/build-artifact.mjs` で作った1ファイル版も、同じ操作で動くこと
